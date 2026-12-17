@@ -75,6 +75,7 @@
     routeLinks.forEach((a, n) => (n === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
   }
   addEventListener('resize', measure);
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(document.querySelector('main'));
   addEventListener('load', measure);
 
   let lenis = null;

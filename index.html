@@ -75,11 +75,14 @@
   </section>
 
   <section class="chapter chapter-long" id="c3" data-chapter="3">
-    <div class="panel panel-wide">
+    <div class="stack">
+    <div class="panel panel-wide panel-top">
       <p class="when num" data-i18n="c3.when">Juillet et août 2026</p>
       <h2 data-i18n="c3.title">Huit modèles d’IA face aux stations marocaines</h2>
       <p data-i18n="c3.text">Stage à la Direction Générale de la Météorologie : 261 082 prévisions de température comparées aux observations de 34 stations, puis corrigées par apprentissage. Chaque colonne au-dessus de Casablanca est un modèle.</p>
-      <div class="instrument" id="instrument">
+      <p class="links"><a class="link" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p>
+    </div>
+    <div class="panel panel-wide panel-inst instrument" id="instrument">
         <div class="seg" role="group" aria-label="Vue">
           <button type="button" data-view="error" aria-pressed="true" data-i18n="c3.v1">Erreur, avant et après</button>
           <button type="button" data-view="bias" aria-pressed="false" data-i18n="c3.v2">Biais selon l’heure</button>
@@ -95,8 +98,7 @@
             <output id="hour-v" class="num">00 h</output></label>
         </div>
         <p class="readout" id="readout" aria-live="polite"></p>
-      </div>
-      <p class="links"><a class="link" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p>
+    </div>
     </div>
   </section>
 

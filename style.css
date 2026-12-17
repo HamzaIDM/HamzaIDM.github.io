@@ -52,7 +52,7 @@ main { position: relative; z-index: 2; }
 .intro, .outro { min-height: 120svh; }
 .panel { position: sticky; top: calc(var(--nav-h) + 12vh); max-width: var(--panel-w); padding: var(--space-xl); background: var(--color-glass); backdrop-filter: blur(14px); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
 .panel-wide { --panel-w: 38rem; }
-.panel-hero { top: calc(var(--nav-h) + 22vh); background: none; backdrop-filter: none; border: 0; padding: 0; max-width: 48rem; }
+.panel-hero { top: calc(var(--nav-h) + 22vh); background: none; backdrop-filter: none; border: 0; padding: 0; max-width: 64rem; }
 .panel h2 { font-size: var(--text-section); font-weight: 400; line-height: 1.05; letter-spacing: var(--tracking-display); }
 .panel p { margin-top: var(--space-md); color: var(--color-ink-2); }
 .when { color: var(--color-accent); font-size: var(--text-sm); margin: 0 0 var(--space-sm) !important; }
@@ -98,11 +98,55 @@ html.no-gl .labels, html.no-gl .route, html:not(.js) .route { display: none; }
 html.no-gl .chapter, html:not(.js) .chapter { min-height: auto; padding-block: var(--section-gap-s); }
 html.no-gl .panel, html:not(.js) .panel { position: static; }
 
-@media (max-width: 60rem) {
-  .route, .tag.col { display: none; }
-  .panel { --panel-w: 100%; padding: var(--space-lg); top: calc(var(--nav-h) + 30vh); }
-  .panel-hero { top: calc(var(--nav-h) + 34vh); }
-  .chapter { min-height: 130svh; }
+/* c3 on wide screens: text and controls share one sticky glass */
+.stack { position: sticky; top: calc(var(--nav-h) + 12vh); max-width: 38rem; padding: var(--space-xl); background: var(--color-glass); backdrop-filter: blur(14px); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+.stack > .panel { position: static; max-width: none; padding: 0; background: none; backdrop-filter: none; border: 0; border-radius: 0; }
+.stack > .panel-inst { margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+.panel-top .links { margin-top: var(--space-md); }
+
+/* laptops with a short screen: panels start higher and breathe less */
+@media (min-width: 60.01rem) and (max-height: 860px) {
+  .panel:not(.panel-hero), .stack { top: calc(var(--nav-h) + var(--space-md)); padding: var(--space-lg); }
+  .stack > .panel { padding: 0; }
+  .stack > .panel-inst { padding-top: var(--space-md); margin-top: var(--space-md); }
+  .panel h2 { font-size: var(--text-2xl); }
+  .works li { padding: var(--space-sm) 0; }
+}
+
+/* phones, tablets upright, phones on their side: the scene above, panels sliding over it */
+@media (max-width: 60rem), (max-height: 540px) {
+  .route { display: none; }
+  .nav { background: var(--color-glass); backdrop-filter: blur(10px); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .chapter { min-height: 0; padding-top: 52svh; padding-bottom: 30svh; }
+  .intro { min-height: 100svh; padding-top: calc(var(--nav-h) + 30svh); padding-bottom: 20svh; }
+  .outro { padding-top: 40svh; padding-bottom: var(--space-2xl); }
+  .chapter-long { padding-bottom: 120svh; }
+  .panel, .panel-hero { position: relative; top: auto; }
+  .panel { max-width: 40rem; padding: var(--space-lg); }
+  .panel-hero { padding: 0; max-width: 40rem; }
+  .stack { display: contents; }
+  .stack > .panel { max-width: 40rem; padding: var(--space-lg); background: var(--color-glass); backdrop-filter: blur(14px); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+  .stack > .panel-inst { position: sticky; top: calc(var(--nav-h) + var(--space-xs)); z-index: 1; margin-top: var(--space-md); padding-top: var(--space-md); }
+  .panel-inst .how { margin-top: var(--space-sm); }
+  .panel-inst .btn { margin-top: var(--space-sm); }
+  .facts dd, .fact-n { font-size: var(--text-2xl); }
+  .contact-links { gap: var(--space-lg); }
+}
+@media (max-width: 40rem), (max-height: 540px) {
+  .tag.col { display: none; }
+}
+@media (max-width: 40rem) {
+  .panel, .stack > .panel { padding: var(--space-md); }
+  .seg button { padding-inline: var(--space-xs); }
+}
+/* phones on their side: narrow panels at the left, the scene stays visible */
+@media (max-height: 540px) and (min-width: 36rem) {
+  :root { --text-hero: clamp(2.4rem, 11svh, 4rem); }
+  .panel, .panel-hero, .stack > .panel { max-width: 24rem; }
+  .intro { padding-top: calc(var(--nav-h) + 8svh); }
+  .chapter { padding-top: 40svh; }
+  .stack > .panel-inst { top: var(--space-xs); }
+  .nav { position: absolute; }
 }
 
 @media (prefers-reduced-motion: reduce) {

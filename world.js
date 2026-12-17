@@ -238,10 +238,26 @@ addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5;
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.fov = w / h < 0.8 ? 58 : 42; camera.updateProjectionMatrix();
+  camera.fov = 42; camera.clearViewOffset(); camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
 
+// Portrait screens (phones, tablets upright): show the part of a virtual 16:10 frame where the
+// desktop composition puts its subject (right of the text), wider over the whole country at
+// take-off and dawn, and lower while the instrument controls sit at the top of the screen.
+function frameView(k, instVis) {
+  const w = innerWidth, h = innerHeight;
+  if (w / h >= 1.05) {
+    if (camera.view && camera.view.enabled) { camera.clearViewOffset(); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    return;
+  }
+  const wide = Math.max(1 - smooth(0.25, 0.95, k), smooth(5.15, 5.85, k));
+  const s = 0.56 + 0.36 * wide - 0.16 * instVis;
+  const fullW = w / s, fullH = fullW / 1.6;
+  const vy = 0.24 + 0.52 * instVis + 0.1 * wide;
+  camera.aspect = 1.6;
+  camera.setViewOffset(fullW, fullH, fullW * (0.975 - s), fullH * 0.5 - h * vy, w, h);
+}
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let last = performance.now(), time = 0, running = true;
 function frame(now) {
@@ -286,6 +302,7 @@ function frame(now) {
   place(tagFes, off(FES, 0, 0.1, 0), k > 0.55 && k < 2.6);
   place(tagCasa, off(CASA, 0, 0.1, 0), k > 1.6 && k < 2.6 || k > 4.4 && k < 5.6);
 
+  frameView(k, instVis);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
