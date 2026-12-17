@@ -31,7 +31,7 @@ window.I18N_EN = {
   "c5.when": "Since July 2026", "c5.title": "President of Hassania IT Club",
   "c5.text": "EHTP’s computer club: workshops, competitions and events for students.",
   "c5.k1": "board members", "c5.k2": "recruitment interviews", "c5.k3": "events on the plan", "c5.k4": "teams at CODE IT 9.0",
-  "c6.title": "Let’s work together", "c6.text": "I am looking for a 2-month internship in summer 2027: optimisation, modelling, operations research (organising production, transport or schedules as well as possible).",
+  "c6.title": "Let’s work together", "c6.text": "I am looking for a 2-month internship in summer 2027: optimisation, modelling, operations research or data science.",
   "c6.copy": "Copy the address", "copied": "Copied", "more": "More",
   "c6.credits": "Relief: Terrarium (AWS Open Data, Mapzen). Borders: Natural Earth. Internship data: DGM report 2026."
 };
