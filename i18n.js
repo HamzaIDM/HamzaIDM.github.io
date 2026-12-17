@@ -2,7 +2,7 @@
 window.I18N_EN = {
   "skip": "Skip to content", "load": "Loading the map of Morocco",
   "simple": "Text version", "simple.s": "Text", "simple.off": "3D tour", "pause": "Pause", "pause.off": "Resume",
-  "deck": "Tour steps", "prev": "Back", "next": "Next", "restart": "Start again", "pos": "Step {n} of {total}: {name}",
+  "coach": "Click here, or anywhere on the screen", "coach2": "Tap here, or anywhere on the screen", "deck": "Tour steps", "prev": "Back", "next": "Next", "restart": "Start again", "pos": "Step {n} of {total}: {name}",
   "r0": "Home", "r3": "Internship", "r4": "Projects", "r5": "Club", "r6": "Contact",
   "h.lead": "Engineering student at EHTP in Casablanca. I use mathematics and data to help people make better decisions: plan, organise, forecast.",
   "h.go": "Start the tour", "h.projects": "See my projects", "h.contact": "Contact me",

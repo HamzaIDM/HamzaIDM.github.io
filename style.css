@@ -2,8 +2,8 @@
  * paper: oklch(0.2 0.045 260) · accent: oklch(0.80 0.15 62) with a teal twin oklch(0.82 0.11 195), warm and cold bias · display: Newsreader · body: Onest · hero: his name over the whole country at night, one plain sentence, two buttons · nav: name, simple version, pause, FR/EN; a bottom bar with Back, the seven steps and Next · footer: the contact step · imagery: the product built, a WebGL relief from open elevation data · signature: eight columns of light over Casablanca that drop from raw to corrected error, and swing with the hour
  * axes: dark/roman-serif/warm · posture: immersive · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, the panels sit on a moving scene; they are near-opaque glass and the scene is framed in the space they leave free */
-@import url("./tokens.css");
-@import url("./base.css");
+@import url("./tokens.css?v=20261217c");
+@import url("./base.css?v=20261217c");
 
 :root {
   --text-hero: clamp(3rem, 6.2vw + 0.5rem, 7.5rem);
@@ -82,7 +82,7 @@ main { position: relative; z-index: 2; }
 .hero-lead { font-size: var(--text-lead); max-width: 40ch; color: var(--color-ink) !important; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg); margin-top: var(--space-xl) !important; }
 .hero-actions .btn { margin-top: 0; text-decoration: none; }
-.hint { font-size: var(--text-sm); max-width: 46ch; color: var(--color-ink-2) !important; padding-left: var(--space-sm); border-left: 2px solid var(--color-accent); }
+.hint { font-size: var(--text-md); max-width: 44ch; color: var(--color-ink) !important; margin-top: var(--space-lg) !important; padding: var(--space-sm) var(--space-md); background: color-mix(in oklab, var(--color-accent) 16%, var(--color-paper)); border: var(--rule-hair) solid color-mix(in oklab, var(--color-accent) 45%, transparent); border-left: 3px solid var(--color-accent); border-radius: var(--radius-card); }
 .fact { display: flex; align-items: baseline; gap: var(--space-md); }
 .fact-n { font-family: var(--font-display); font-size: var(--text-3xl); color: var(--color-ink); }
 
@@ -162,6 +162,7 @@ html.simple .stack > .panel-inst, html.no-gl .stack > .panel-inst, html:not(.js)
   .panel-hero { padding: 0; }
   .facts dd, .fact-n { font-size: var(--text-2xl); }
   .hero-actions { margin-top: var(--space-lg) !important; gap: var(--space-sm) var(--space-md); }
+  html.tour .intro { padding-bottom: 60px; }
   html.tour .stack { display: flex; flex-direction: column; }
   html.tour .stack > .panel-top { display: contents; }
   html.tour .panel-top > .when { order: 1; } html.tour .panel-top > h2 { order: 2; }
@@ -177,7 +178,6 @@ html.simple .stack > .panel-inst, html.no-gl .stack > .panel-inst, html:not(.js)
   .tool { padding: 0 var(--space-sm); }
   .brand { font-size: var(--text-md); }
   .hint { display: none; }
-  .hint.hint-touch { display: block; }
   .lang button { min-width: 44px; min-height: 38px; }
   .contact-links a { font-size: var(--text-md); }
 }
@@ -205,6 +205,7 @@ html.simple .stack > .panel-inst, html.no-gl .stack > .panel-inst, html:not(.js)
   .hero-actions { margin-top: var(--space-sm) !important; }
   .hint { display: none; }
   .deck-btn { min-height: 40px; }
+  .coach { font-size: var(--text-xs); padding: var(--space-2xs) var(--space-sm); }
   .facts { gap: var(--space-sm); }
   .facts dd, .fact-n { font-size: var(--text-xl); }
 }
@@ -230,8 +231,20 @@ html.simple .mini, html.no-gl .mini, html:not(.js) .mini { display: grid; }
 .more-btn { display: none; position: sticky; bottom: 0; margin: var(--space-sm) auto 0; align-items: center; gap: var(--space-2xs); min-height: 36px; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-3); color: var(--color-ink); font-size: var(--text-sm); cursor: pointer; }
 .more-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .more > .more-btn { display: flex; }
+.coach { position: absolute; right: var(--space-xs); bottom: calc(100% + 12px); margin: 0; padding: var(--space-xs) var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-sm); font-weight: 500; border-radius: var(--radius-card); white-space: nowrap; pointer-events: none; animation: bob 1.6s var(--ease-in-out) infinite alternate; }
+.coach::after { content: ""; position: absolute; right: 36px; top: 100%; border: 7px solid transparent; border-top-color: var(--color-accent); }
+.c-touch { display: none; }
+@media (pointer: coarse) { .c-mouse { display: none; } .c-touch { display: inline; } }
+html.moved .coach, html.simple .coach, html.no-gl .coach { display: none; }
+@keyframes bob { to { transform: translateY(-6px); } }
+.deck-next { position: relative; }
+.deck-next::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--color-accent); opacity: 0; pointer-events: none; }
+html:not(.moved) .deck-next::before { animation: ring 1.8s var(--ease-out) infinite; }
+@keyframes ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.35, 1.6); opacity: 0; } }
+
 .more { mask-image: linear-gradient(#000 calc(100% - 64px), rgb(0 0 0 / 0.35) calc(100% - 40px), #000 calc(100% - 38px)); -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), rgb(0 0 0 / 0.35) calc(100% - 40px), #000 calc(100% - 38px)); }
 
 @media (prefers-reduced-motion: reduce) {
   html.tour .chapter, html.tour .chapter.on { transition: none; }
+  .coach, html:not(.moved) .deck-next::before { animation: none; }
 }

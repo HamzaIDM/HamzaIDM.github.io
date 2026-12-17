@@ -114,6 +114,7 @@
 
   function go(i, opt = {}) {
     i = Math.max(0, Math.min(N - 1, i));
+    if (i > 0) root.classList.add('moved');
     cur = i;
     if (F.simple) { chapters[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); renderDeck(); return; }
     const d = opt.instant ? (cancelAnimationFrame(anim), F.k = i, 0) : tween(F.k, i);
