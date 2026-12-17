@@ -12,7 +12,7 @@
   document.querySelectorAll('[data-i18n-label]').forEach((el) => { FR[el.dataset.i18nLabel] = el.getAttribute('aria-label'); });
   const t = (key) => (root.lang === 'en' ? window.I18N_EN : FR)[key];
   const nf = (x, d = 2, sign = false) => (sign && x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  function setLang(l) {
+  function setLang(l, chosen = false) {
     root.lang = l;
     document.querySelectorAll('[data-i18n]').forEach((el) => { const v = t(el.dataset.i18n); if (v != null) el.innerHTML = v; });
     document.querySelectorAll('[data-i18n-label]').forEach((el) => { const v = t(el.dataset.i18nLabel); if (v != null) el.setAttribute('aria-label', v); });
@@ -20,10 +20,10 @@
     document.title = meta.title;
     document.querySelector('meta[name="description"]').setAttribute('content', meta.desc);
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-    try { localStorage.setItem('lang', l); } catch (e) {}
+    if (chosen) { try { localStorage.setItem('lang-choice', l); } catch (e) {} }
     renderInstrument(); renderTools(); renderDeck();
   }
-  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
 
   // ---------------- the instrument ----------------
   const D = window.DGM, hourInput = document.getElementById('hour'), hourOut = document.getElementById('hour-v');
@@ -136,6 +136,13 @@
     go(+m[1], { focus: !a.closest('.deck') });
   }));
 
+  // a click or tap anywhere that is not a control moves the tour on (selecting text does not)
+  addEventListener('click', (e) => {
+    if (F.simple || e.button !== 0 || e.defaultPrevented) return;
+    if (e.target.closest('a, button, input, label, select, textarea, summary, [contenteditable], .nav, .deck, .loader, .instrument')) return;
+    if (String(getSelection() || '').length) return;
+    go(cur === N - 1 ? 0 : cur + 1);
+  });
   // can this element (or a panel around it) still scroll in this direction? then the gesture is for the panel
   function canScroll(el, dir) {
     for (let n = el instanceof Element ? el : null; n && n !== document.body; n = n.parentElement) {
@@ -220,9 +227,17 @@
   }, { passive: true });
 
   // ---------------- start ----------------
+  // language: ?lang= in the link, else the visitor's own choice (FR/EN buttons), else the system language:
+  // the first French or English entry in the browser's language list; Arabic alone gives French
+  // (Morocco's usual second language), any other language English
+  function systemLang() {
+    const L = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map((x) => x.toLowerCase());
+    for (const x of L) { if (x.startsWith('fr')) return 'fr'; if (x.startsWith('en')) return 'en'; }
+    return L.some((x) => x.startsWith('ar')) ? 'fr' : 'en';
+  }
   let initial = new URLSearchParams(location.search).get('lang');
-  if (!initial) { try { initial = localStorage.getItem('lang'); } catch (e) {} }
-  if (!initial && /^en\b/i.test(navigator.language || '')) initial = 'en';
+  if (initial !== 'fr' && initial !== 'en') { initial = null; try { initial = localStorage.getItem('lang-choice'); } catch (e) {} }
+  if (initial !== 'fr' && initial !== 'en') initial = systemLang();
   if (initial === 'en') setLang('en'); else { renderInstrument(); renderTools(); }
   const m = location.hash.match(/^#c(\d)$/);
   cur = m ? Math.min(N - 1, +m[1]) : 0;
