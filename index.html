@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hamza Idrissi Meliani · Mathematics and Systems Engineering</title>
-<meta name="description" content="Vol de nuit au-dessus du Maroc : le parcours de Hamza Idrissi Meliani, élève ingénieur en Mathematics and Systems Engineering à l’EHTP.">
+<title>Hamza Idrissi Meliani · élève ingénieur à l’EHTP</title>
+<meta name="description" content="Hamza Idrissi Meliani, élève ingénieur à l’EHTP : mathématiques, optimisation et données. Une visite en 7 étapes au-dessus du Maroc.">
 <meta property="og:title" content="Hamza Idrissi Meliani">
-<meta property="og:description" content="Des équations aux prévisions. From equations to predictions.">
+<meta property="og:description" content="Élève ingénieur à l’EHTP : mathématiques, optimisation et données. Engineering student at EHTP: mathematics, optimization and data.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hamzaidm.github.io/">
 <meta property="og:image" content="https://hamzaidm.github.io/og.jpg">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>(function(r){var s='';try{s=localStorage.getItem('simple')}catch(e){}r.classList.add('js',s?'simple':'tour')})(document.documentElement);</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
 <body>
@@ -35,88 +35,108 @@
 <header class="nav">
   <div class="nav-row">
     <a class="brand" href="#c0">Hamza Idrissi Meliani</a>
-    <div class="lang" role="group" aria-label="Langue / Language">
-      <button type="button" data-lang="fr" aria-pressed="true">FR</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <div class="nav-tools">
+      <button type="button" class="tool" id="simple" aria-pressed="false" data-i18n="simple">Version texte</button>
+      <button type="button" class="tool" id="pause" aria-pressed="false" data-i18n="pause">Pause</button>
+      <div class="lang" role="group" aria-label="Langue / Language">
+        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </div>
 </header>
 
-<nav class="route" aria-label="Étapes du vol">
-  <ol>
-    <li><a href="#c0" data-i18n="r0">Départ</a></li>
-    <li><a href="#c1">Fès</a></li>
-    <li><a href="#c2">Casablanca</a></li>
-    <li><a href="#c3" data-i18n="r3">Le stage</a></li>
-    <li><a href="#c4" data-i18n="r4">Travaux</a></li>
-    <li><a href="#c5" data-i18n="r5">Le club</a></li>
-    <li><a href="#c6" data-i18n="r6">L’aube</a></li>
-  </ol>
+<nav class="deck" aria-label="Étapes de la visite" data-i18n-label="deck">
+  <button type="button" class="deck-btn" id="prev" disabled>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span data-i18n="prev">Précédent</span></button>
+  <div class="deck-mid">
+    <ol class="steps">
+      <li><a href="#c0" data-i18n="r0">Accueil</a></li>
+      <li><a href="#c1">Fès</a></li>
+      <li><a href="#c2">Casablanca</a></li>
+      <li><a href="#c3" data-i18n="r3">Stage</a></li>
+      <li><a href="#c4" data-i18n="r4">Projets</a></li>
+      <li><a href="#c5" data-i18n="r5">Club</a></li>
+      <li><a href="#c6" data-i18n="r6">Contact</a></li>
+    </ol>
+    <p class="pos" id="pos" aria-live="polite"></p>
+    <span class="bar" aria-hidden="true"><span id="bar"></span></span>
+  </div>
+  <button type="button" class="deck-btn deck-next" id="next"><span data-i18n="next">Suivant</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
 </nav>
 
 <main id="main">
   <section class="chapter intro" id="c0" data-chapter="0">
     <div class="panel panel-hero">
-      <h1 class="hero-title"><span class="line"><span data-i18n="h.l1">Des équations</span></span> <span class="line"><span data-i18n="h.l2">aux prévisions.</span></span></h1>
-      <p class="hero-lead" data-i18n="h.lead">Hamza Idrissi Meliani, élève ingénieur en Mathematics and Systems Engineering à l’EHTP.</p>
-      <p class="hint" data-i18n="h.hint">Faites défiler : le vol commence au-dessus de Fès.</p>
+      <h1 class="hero-title"><span class="line"><span>Hamza</span></span> <span class="line"><span>Idrissi Meliani</span></span></h1>
+      <p class="hero-lead" data-i18n="h.lead">Élève ingénieur à l’EHTP, à Casablanca. J’utilise les mathématiques et les données pour aider à prendre de meilleures décisions : planifier, organiser, prévoir.</p>
+      <p class="hero-actions">
+        <a class="btn" id="start" href="#c1" data-i18n="h.go">Commencer la visite</a>
+        <a class="btn btn-ghost" href="#c4" data-i18n="h.projects">Voir mes projets</a>
+        <a class="link" href="#c6" data-i18n="h.contact">Me contacter</a>
+      </p>
+      <p class="hint" data-i18n="h.hint">Une visite en 7 étapes au-dessus du Maroc. Cliquez sur « Suivant » en bas de l’écran, utilisez les flèches ← → du clavier, ou faites défiler.</p>
+      <p class="hint hint-touch" data-i18n="h.hint2">Touchez › en bas de l’écran pour avancer, ou glissez vers le haut.</p>
     </div>
   </section>
 
   <section class="chapter" id="c1" data-chapter="1">
     <div class="panel">
       <p class="when num" data-i18n="c1.when">2020 à 2025</p>
-      <h2 data-i18n="c1.title">Fès, où tout a commencé</h2>
-      <p data-i18n="c1.text">Baccalauréat sciences physiques en 2023, puis deux ans de DEUST mathématiques, informatique et physique à la Faculté des Sciences et Techniques.</p>
-      <p class="fact"><span class="fact-n num">1<sup>er</sup>/386</span> <span data-i18n="c1.fact">major de la promotion DEUST</span></p>
+      <h2 data-i18n="c1.title">Fès : les bases scientifiques</h2>
+      <p data-i18n="c1.text">Un bac sciences physiques en 2023, puis deux ans d’études en mathématiques, informatique et physique (DEUST) à la Faculté des Sciences et Techniques de Fès.</p>
+      <p class="fact"><span class="fact-n num" data-i18n="c1.rank">1<sup>er</sup> sur 386</span> <span data-i18n="c1.fact">de la promotion DEUST</span></p>
     </div>
   </section>
 
   <section class="chapter" id="c2" data-chapter="2">
     <div class="panel">
       <p class="when num" data-i18n="c2.when">Depuis 2025</p>
-      <h2 data-i18n="c2.title">Casablanca, l’EHTP</h2>
-      <p data-i18n="c2.text">Admis sur concours à l’École Hassania des Travaux Publics, dans la filière Mathematics and Systems Engineering : optimisation, probabilités, analyse numérique, systèmes dynamiques et apprentissage.</p>
+      <h2 data-i18n="c2.title">Casablanca : l’école d’ingénieurs</h2>
+      <p data-i18n="c2.text">Admis sur concours à l’École Hassania des Travaux Publics (EHTP). Ma filière, Mathematics and Systems Engineering (mathématiques et ingénierie des systèmes), apprend à décrire un problème réel avec des mathématiques pour trouver la meilleure solution.</p>
+      <p data-i18n="c2.text2">Au programme : optimisation (choisir la meilleure option parmi des milliers), probabilités, calcul sur ordinateur et apprentissage automatique.</p>
     </div>
   </section>
 
   <section class="chapter chapter-long" id="c3" data-chapter="3">
     <div class="stack">
     <div class="panel panel-wide panel-top">
-      <p class="when num" data-i18n="c3.when">Juillet et août 2026</p>
-      <h2 data-i18n="c3.title">Huit modèles d’IA face aux stations marocaines</h2>
-      <p data-i18n="c3.text">Stage à la Direction Générale de la Météorologie : 261 082 prévisions de température comparées aux observations de 34 stations, puis corrigées par apprentissage. Chaque colonne au-dessus de Casablanca est un modèle.</p>
-      <p class="links"><a class="link" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p>
+      <p class="when num" data-i18n="c3.when">Stage, juillet et août 2026</p>
+      <h2 data-i18n="c3.title">Rendre les prévisions météo plus justes</h2>
+      <p data-i18n="c3.text">À la Direction Générale de la Météorologie, j’ai comparé les prévisions de température de 8 modèles d’intelligence artificielle avec ce que 34 stations ont vraiment mesuré, puis j’ai corrigé leurs erreurs.</p>
+      <p class="links"><a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p>
     </div>
     <div class="panel panel-wide panel-inst instrument" id="instrument">
-        <div class="seg" role="group" aria-label="Vue">
-          <button type="button" data-view="error" aria-pressed="true" data-i18n="c3.v1">Erreur, avant et après</button>
-          <button type="button" data-view="bias" aria-pressed="false" data-i18n="c3.v2">Biais selon l’heure</button>
+        <div class="seg" role="group" aria-label="Vue" data-i18n-label="c3.seg">
+          <button type="button" data-view="error" aria-pressed="true" data-i18n="c3.v1">Erreur moyenne</button>
+          <button type="button" data-view="bias" aria-pressed="false" data-i18n="c3.v2">Selon l’heure</button>
         </div>
         <div class="view" data-for="error">
-          <p class="how" data-i18n="c3.how1">Appuyez sur « Corriger » : chaque colonne passe de l’erreur brute à l’erreur après correction, en °C.</p>
-          <button type="button" class="btn" id="fix" aria-pressed="false" data-i18n="c3.fix">Corriger</button>
+          <p class="how" data-i18n="c3.how1">Chaque colonne lumineuse est un modèle : plus elle est haute, plus il se trompe. Le bouton compare l’erreur avant (orange) et après ma correction (turquoise).</p>
+          <button type="button" class="btn" id="fix" aria-pressed="false" data-i18n="c3.fix">Corriger les erreurs</button>
         </div>
         <div class="view" data-for="bias" hidden>
-          <p class="how" data-i18n="c3.how2">Faites glisser l’heure. Au-dessus du plateau, le modèle prévoit trop chaud ; en dessous, trop froid.</p>
+          <p class="how" data-i18n="c3.how2">Faites glisser l’heure. Orange, vers le haut : le modèle prévoit trop chaud. Bleu, vers le bas : trop froid.</p>
           <label class="hour"><span data-i18n="c3.hour">Heure</span>
             <input type="range" id="hour" min="0" max="3" step="1" value="0">
             <output id="hour-v" class="num">00 h</output></label>
         </div>
         <p class="readout" id="readout" aria-live="polite"></p>
+        <ol class="mini" id="mini"></ol>
     </div>
     </div>
   </section>
 
   <section class="chapter" id="c4" data-chapter="4">
     <div class="panel panel-wide">
-      <h2 data-i18n="c4.title">Ce que j’ai construit</h2>
+      <h2 data-i18n="c4.title">Mes projets</h2>
+      <p class="how" data-i18n="c4.how">Chaque titre ouvre le projet sur GitHub, avec son code.</p>
       <ul class="works">
-        <li><a href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="w1">Correction de modèles météo par IA</a><span data-i18n="w1d">Python, LightGBM, Optuna</span></li>
-        <li><a href="https://github.com/HamzaIDM/optimisation-ehtp" data-i18n="w2">Algorithmes d’optimisation, de zéro</a><span data-i18n="w2d">simplexe, flots, Newton, KKT</span></li>
-        <li><a href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" data-i18n="w3">Caisse et stock de la librairie familiale</a><span data-i18n="w3d">plus de 4 700 articles, en service</span></li>
-        <li><a href="https://github.com/HamzaIDM/JeuDeMoulin" data-i18n="w4">Une IA pour le jeu du Moulin</a><span data-i18n="w4d">C, Minimax alpha-bêta</span></li>
-        <li><a href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" data-i18n="w5">Comportement d’achat de 3 900 clients</a><span data-i18n="w5d">Python, MySQL, Power BI</span></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/optimisation-ehtp" data-i18n="w2">Algorithmes d’optimisation, écrits de zéro</a><span data-i18n="w2d">Trouver la meilleure solution : le plus court chemin, le meilleur plan, le coût le plus bas. En Python, C et C++.</span></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="w1">Correction de modèles météo par IA</a><span data-i18n="w1d">Le travail du stage, en Python.</span></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" data-i18n="w3">Logiciel de caisse et de stock de la librairie familiale</a><span data-i18n="w3d">Un logiciel utilisé chaque jour, plus de 4 700 articles.</span></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/JeuDeMoulin" data-i18n="w4">Une IA qui joue au jeu de société du Moulin</a><span data-i18n="w4d">Elle cherche le meilleur coup à l’avance. En C.</span></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" data-i18n="w5">Les achats de 3 900 clients</a><span data-i18n="w5d">Analyse de données et tableaux de bord.</span></li>
       </ul>
     </div>
   </section>
@@ -125,6 +145,7 @@
     <div class="panel">
       <p class="when num" data-i18n="c5.when">Depuis juillet 2026</p>
       <h2 data-i18n="c5.title">Président du Hassania IT Club</h2>
+      <p data-i18n="c5.text">Le club informatique de l’EHTP : ateliers, compétitions et événements pour les élèves.</p>
       <dl class="facts">
         <div><dt data-i18n="c5.k1">membres du bureau</dt><dd class="num">9</dd></div>
         <div><dt data-i18n="c5.k2">entretiens de recrutement</dt><dd class="num">57</dd></div>
@@ -136,18 +157,19 @@
 
   <section class="chapter outro" id="c6" data-chapter="6">
     <div class="panel panel-hero">
-      <h2 class="contact-title" data-i18n="c6.title">Un problème à mettre en équations ?</h2>
+      <h2 class="contact-title" data-i18n="c6.title">Travaillons ensemble</h2>
+      <p class="hero-lead" data-i18n="c6.text">Je cherche un stage de 2 mois pour l’été 2027 : optimisation, modélisation, recherche opérationnelle (organiser au mieux une production, des transports ou des plannings).</p>
       <ul class="contact-links">
-        <li><a href="mailto:hamzaidrissimeliani@gmail.com" data-i18n="c6.mail">E-mail</a></li>
-        <li><a href="https://www.linkedin.com/in/hamza-idrissi-meliani-04936038a/">LinkedIn</a></li>
-        <li><a href="https://github.com/HamzaIDM">GitHub</a></li>
+        <li><a href="mailto:hamzaidrissimeliani@gmail.com">hamzaidrissimeliani@gmail.com</a></li>
+        <li><button type="button" class="tool copy" id="copy" data-i18n="c6.copy">Copier l’adresse</button></li>
+        <li><a target="_blank" rel="noopener" href="https://www.linkedin.com/in/hamza-idrissi-meliani-04936038a/">LinkedIn</a></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM">GitHub</a></li>
       </ul>
-      <p class="credits" data-i18n="c6.credits">Relief : Terrarium (AWS Open Data, Mapzen). Frontières : Natural Earth. Données du stage : rapport DGM 2026.</p>
+      <p class="credits" data-i18n="c6.credits">Relief : Terrarium (AWS Open Data, Mapzen). Frontières : Natural Earth. Données du stage : rapport DGM 2026.</p>
     </div>
   </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="data.js" defer></script>
 <script src="i18n.js" defer></script>
 <script src="main.js" defer></script>

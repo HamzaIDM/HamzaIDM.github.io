@@ -10,7 +10,7 @@ const small = matchMedia('(max-width: 60rem)').matches;
 const loader = document.getElementById('loader'), fill = document.getElementById('loader-fill');
 const step = (p) => { fill.style.transform = `scaleX(${p})`; };
 const done = () => { step(1); setTimeout(() => loader.classList.add('done'), 250); dispatchEvent(new Event('worldready')); };
-const fail = () => { root.classList.add('no-gl'); done(); };
+const fail = () => { root.classList.add('no-gl'); dispatchEvent(new Event('worldfail')); done(); };
 
 THREE.ColorManagement.enabled = false;
 let renderer;
@@ -26,7 +26,7 @@ function token(name) {
   probe.fillRect(0, 0, 1, 1); const d = probe.getImageData(0, 0, 1, 1).data;
   return new THREE.Color(d[0] / 255, d[1] / 255, d[2] / 255);
 }
-const C = { paper: token('--color-paper'), paper3: token('--color-paper-3'), ink: token('--color-ink'), ink2: token('--color-ink-2'), muted: token('--color-muted'), warm: token('--color-accent'), cold: token('--color-cold'), level: token('--color-level') };
+const C = { paper: token('--color-paper'), paper3: token('--color-paper-3'), ink: token('--color-ink'), ink2: token('--color-ink-2'), muted: token('--color-muted'), warm: token('--color-accent'), cold: token('--color-cold'), blue: token('--color-blue'), level: token('--color-level') };
 
 // ---------------- data ----------------
 step(0.15);
@@ -87,7 +87,7 @@ const terrain = new THREE.Mesh(
         vec3 L = normalize(vec3(-0.55, 0.75, -0.35));
         float lam = clamp(dot(vN, L), 0.0, 1.0);
         vec3 sea = cSea * (0.9 + 0.1 * sin(vW.x * 9.0 + vW.z * 7.0));
-        vec3 other = cLand * (0.35 + 0.45 * lam);
+        vec3 other = mix(sea, cLand * (0.4 + 0.5 * lam), 0.42);
         float e = vH;
         vec3 mo = mix(cMor, cPeak, smoothstep(0.08, 0.85, e)) * (0.38 + 0.85 * lam);
         float lv = e * 12.0; float iso = 1.0 - clamp(abs(fract(lv) - 0.5) / fwidth(lv) - 0.25, 0.0, 1.0);
@@ -187,7 +187,7 @@ function updateWind(dt, t, alpha) {
 
 // ---------------- the instrument: eight columns over Casablanca ----------------
 const inst = new THREE.Group(); inst.position.copy(CASA).add(new THREE.Vector3(0.05, 0.5, 0)); scene.add(inst);
-const SP = 0.16, KE = 0.11, KB = 0.085, n = D.models.length;
+const SP = 0.16, KE = 0.11, KB = 0.06, n = D.models.length;
 const plate = new THREE.Mesh(new THREE.PlaneGeometry(SP * n + 0.1, 0.42).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cold, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }));
 const plateEdge = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: C.cold, transparent: true, opacity: 0.5 }));
 inst.add(plate, plateEdge);
@@ -215,16 +215,16 @@ function place(el, pos, on) {
   el.classList.toggle('on', vis);
   if (vis) el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * innerWidth}px, ${(-v3.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -110%)`;
 }
-const fmt = (x, sign) => (sign && x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: sign ? 1 : 2, maximumFractionDigits: sign ? 1 : 2 });
+const fmt = (x, sign) => Math.abs(x) < 0.05 ? (0).toFixed(sign ? 1 : 2).replace('.', root.lang === 'en' ? '.' : ',') : (sign && x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: sign ? 1 : 2, maximumFractionDigits: sign ? 1 : 2 });
 
 // ---------------- the flight path ----------------
 const MID = FES.clone().lerp(CASA, 0.5);
 const off = (p, x, y, z) => p.clone().add(new THREE.Vector3(x, y, z));
 const keys = [
   { p: new THREE.Vector3(0.9, 8.2, 7.4), l: new THREE.Vector3(-0.2, 0, -0.9) },
-  { p: off(FES, 0.35, 1.7, 2.4), l: off(FES, -0.7, 0, -0.3) },
-  { p: off(CASA, 0.85, 1.5, 2.3), l: off(CASA, -0.6, 0.05, -0.3) },
-  { p: off(CASA, -0.6, 1.05, 3.3), l: off(CASA, -1.55, 0.66, 0) },
+  { p: off(FES, 0.15, 1.7, 2.4), l: off(FES, -0.25, 0, -0.1) },
+  { p: off(CASA, 0.6, 1.5, 2.3), l: off(CASA, 0.15, 0.05, -0.15) },
+  { p: off(CASA, 0.05, 1.25, 2.05), l: off(CASA, 0.05, 0.86, 0) },
   { p: off(CASA, -1.4, 2.4, 2.4), l: off(CASA, 1.2, 0, -1.4) },
   { p: off(MID, 0.2, 3.2, 3.4), l: off(MID, -0.8, 0, -0.6) },
   { p: new THREE.Vector3(0.6, 10.5, 5.6), l: new THREE.Vector3(-0.3, 0, -1.2) },
@@ -235,40 +235,32 @@ const camP = keys[0].p.clone().multiplyScalar(1.7), camL = keys[0].l.clone(), tp
 const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; });
 
-function resize() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.fov = 42; camera.clearViewOffset(); camera.updateProjectionMatrix();
-}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.fov = 42; }
 addEventListener('resize', resize); resize();
 
-// Portrait screens (phones, tablets upright): show the part of a virtual 16:10 frame where the
-// desktop composition puts its subject (right of the text), wider over the whole country at
-// take-off and dawn, and lower while the instrument controls sit at the top of the screen.
-function frameView(k, instVis) {
-  const w = innerWidth, h = innerHeight;
-  if (w / h >= 1.05) {
-    if (camera.view && camera.view.enabled) { camera.clearViewOffset(); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-    return;
-  }
-  const wide = Math.max(1 - smooth(0.25, 0.95, k), smooth(5.15, 5.85, k));
-  const s = 0.56 + 0.36 * wide - 0.16 * instVis;
-  const fullW = w / s, fullH = fullW / 1.6;
-  const vy = 0.24 + 0.52 * instVis + 0.1 * wide;
+// The camera frames a virtual 16:10 picture of height dH px, centred on the part of the screen the text leaves
+// free (main.js sets FLIGHT.frame per step); it glides there when the step changes.
+const fr = { cx: 0, cy: 0, dH: 0 };
+function frameView(dt) {
+  const w = innerWidth, h = innerHeight, t = F.frame || { cx: w / 2, cy: h / 2, dH: h };
+  const a = fr.dH ? 1 - Math.exp(-dt * (still ? 30 : 2.6)) : 1;
+  fr.cx += (t.cx - fr.cx) * a; fr.cy += (t.cy - fr.cy) * a; fr.dH += (t.dH - fr.dH) * a;
+  const dW = fr.dH * 1.6;
   camera.aspect = 1.6;
-  camera.setViewOffset(fullW, fullH, fullW * (0.975 - s), fullH * 0.5 - h * vy, w, h);
+  camera.setViewOffset(dW, fr.dH, dW / 2 - fr.cx, fr.dH / 2 - fr.cy, w, h);
 }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let last = performance.now(), time = 0, running = true;
 function frame(now) {
   if (!running) return;
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+  if (F.simple) { last = now; requestAnimationFrame(frame); return; }
+  const dt0 = Math.min(0.05, (now - last) / 1000), dt = F.paused ? 0 : dt0; last = now; time += dt;
   const k = Math.min(6, Math.max(0, F.k)), u = k / 6;
   pathP.getPoint(u, tp); pathL.getPoint(u, tl);
   mouse.sx += (mouse.x - mouse.sx) * 0.04; mouse.sy += (mouse.y - mouse.sy) * 0.04;
-  const sway = still ? 0 : 1;
+  const sway = still || F.paused ? 0 : 1;
   tp.x += (mouse.sx * 0.35 + Math.sin(time * 0.21) * 0.05) * sway; tp.y += (-mouse.sy * 0.2 + Math.sin(time * 0.17) * 0.03) * sway;
-  const damp = 1 - Math.exp(-dt * (still ? 20 : 2.6));
+  const damp = 1 - Math.exp(-dt0 * (still ? 20 : 2.6));
   camP.lerp(tp, damp); camL.lerp(tl, damp);
   camera.position.copy(camP); camera.lookAt(camL);
   U.camPos.value.copy(camP);
@@ -282,27 +274,27 @@ function frame(now) {
 
   // the road draws itself between Fès and Casablanca
   roadGeo.setDrawRange(0, Math.floor(roadCount * smooth(1.15, 2.0, k) / 3) * 3);
-  beacons.forEach((b, i) => { const s = 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(still ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
+  beacons.forEach((b, i) => { const s = 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(still || F.paused ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
 
   // columns
   inst.visible = instVis > 0.01; inst.scale.set(1, Math.max(0.001, instVis), 1);
   cols.forEach((c, i) => {
     const target = F.view === 'error' ? (F.fixed ? c.m.fixed : c.m.raw) * KE : c.m.bias[F.hour] * KB;
-    c.h += (target - c.h) * (1 - Math.exp(-dt * (still ? 30 : 4.5)));
+    c.h += (target - c.h) * (1 - Math.exp(-dt0 * (still ? 30 : 4.5)));
     c.mesh.scale.y = Math.abs(c.h) < 0.002 ? 0.002 : c.h;
-    const warm = F.view === 'error' ? !F.fixed : c.h > 0;
-    c.mesh.material.color.lerp(warm ? C.warm : C.cold, 0.12);
+    const col = F.view === 'error' ? (F.fixed ? C.cold : C.warm) : c.h > 0 ? C.warm : C.blue;
+    c.mesh.material.color.lerp(col, 0.12);
     c.ghost.material.opacity += ((F.view === 'error' && F.fixed ? 0.6 : 0) - c.ghost.material.opacity) * 0.1;
     const val = F.view === 'error' ? (F.fixed ? c.m.fixed : c.m.raw) : c.m.bias[F.hour];
     const text = `${c.m.name}<b>${fmt(val, F.view === 'bias')} °C</b>`;
     if (c.tag._t !== text) { c.tag.innerHTML = text; c.tag._t = text; }
-    v3.set(c.mesh.position.x, (0.66 + (i % 2) * 0.1) * instVis, c.mesh.position.z).applyMatrix4(inst.matrixWorld);
+    v3.set(c.mesh.position.x, (Math.max(c.h, 0) + 0.05 + (i % 2) * 0.085) * instVis, c.mesh.position.z).applyMatrix4(inst.matrixWorld);
     place(c.tag, v3.clone(), instVis > 0.6);
   });
   place(tagFes, off(FES, 0, 0.1, 0), k > 0.55 && k < 2.6);
-  place(tagCasa, off(CASA, 0, 0.1, 0), k > 1.6 && k < 2.6 || k > 4.4 && k < 5.6);
+  place(tagCasa, off(CASA, 0, 0.1, 0), k > 0.55 && k < 2.6 || k > 4.4 && k < 5.6);
 
-  frameView(k, instVis);
+  frameView(dt0);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

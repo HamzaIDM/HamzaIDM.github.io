@@ -1,31 +1,33 @@
-// Language switch, smooth scroll, flight progress and the instrument controls. The 3D scene (world.js) reads window.FLIGHT.
+// Step-by-step tour: one chapter per screen, moved by buttons, arrow keys, the step list, one wheel turn or one swipe.
+// The 3D scene (world.js) reads window.FLIGHT: k (0 to 6) for the camera, frame for where on screen the scene is centred.
 (() => {
   'use strict';
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const F = (window.FLIGHT = { k: 0, view: 'error', fixed: false, hour: 0 });
+  const F = (window.FLIGHT = { k: 0, view: 'error', fixed: false, hour: 0, paused: false, simple: false, frame: null });
 
   // ---------------- FR / EN ----------------
   const FR = Object.assign({}, window.I18N_FR_EXTRA);
   document.querySelectorAll('[data-i18n]').forEach((el) => { FR[el.dataset.i18n] = el.innerHTML; });
+  document.querySelectorAll('[data-i18n-label]').forEach((el) => { FR[el.dataset.i18nLabel] = el.getAttribute('aria-label'); });
   const t = (key) => (root.lang === 'en' ? window.I18N_EN : FR)[key];
   const nf = (x, d = 2, sign = false) => (sign && x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   function setLang(l) {
     root.lang = l;
     document.querySelectorAll('[data-i18n]').forEach((el) => { const v = t(el.dataset.i18n); if (v != null) el.innerHTML = v; });
+    document.querySelectorAll('[data-i18n-label]').forEach((el) => { const v = t(el.dataset.i18nLabel); if (v != null) el.setAttribute('aria-label', v); });
     const meta = window.I18N_META[l];
     document.title = meta.title;
     document.querySelector('meta[name="description"]').setAttribute('content', meta.desc);
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     try { localStorage.setItem('lang', l); } catch (e) {}
-    renderInstrument();
-    measure();
+    renderInstrument(); renderTools(); renderDeck();
   }
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
   // ---------------- the instrument ----------------
   const D = window.DGM, hourInput = document.getElementById('hour'), hourOut = document.getElementById('hour-v');
-  const fixBtn = document.getElementById('fix'), readout = document.getElementById('readout');
+  const fixBtn = document.getElementById('fix'), readout = document.getElementById('readout'), mini = document.getElementById('mini');
   function renderInstrument() {
     const M = D.models;
     document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === F.view)));
@@ -39,76 +41,201 @@
       const byRaw = [...M].sort((a, b) => a.raw - b.raw);
       if (!F.fixed) {
         readout.textContent = en
-          ? `Raw error: from ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) to ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`
-          : `Erreur brute : de ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) à ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`;
+          ? `Average error before correction: from ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) to ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`
+          : `Erreur moyenne avant correction : de ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) à ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`;
       } else {
         const a = M.find((m) => m.id === 'aifs'), gains = M.map((m) => m.gain);
         readout.textContent = en
-          ? `After correction: AIFS goes from ${nf(a.raw)} to ${nf(a.fixed)} °C. Every model improves, by ${nf(Math.min(...gains), 1)} to ${nf(Math.max(...gains), 1)}%.`
-          : `Après correction : AIFS passe de ${nf(a.raw)} à ${nf(a.fixed)} °C. Tous les modèles s’améliorent, de ${nf(Math.min(...gains), 1)} à ${nf(Math.max(...gains), 1)} %.`;
+          ? `After correction: AIFS goes from ${nf(a.raw)} to ${nf(a.fixed)} °C. Every model gets better, by ${nf(Math.min(...gains), 0)} to ${nf(Math.max(...gains), 0)} %.`
+          : `Après correction : AIFS passe de ${nf(a.raw)} à ${nf(a.fixed)} °C. Tous les modèles s’améliorent, de ${nf(Math.min(...gains), 0)} à ${nf(Math.max(...gains), 0)} %.`;
       }
     } else {
       const big = M.filter((m) => Math.abs(m.bias[F.hour]) >= 1.5).sort((a, b) => Math.abs(b.bias[F.hour]) - Math.abs(a.bias[F.hour]));
       const list = big.map((m) => `${m.name} ${nf(m.bias[F.hour], 1, true)} °C`).join(', ');
       const rest = M.length - big.length;
       readout.textContent = en
-        ? `At ${hh}: ${list || 'no model above 1.5 °C'}${big.length ? `; the other ${rest} stay within 1.5 °C.` : '.'}`
-        : `À ${hh} : ${list || 'aucun modèle au-delà de 1,5 °C'}${big.length ? ` ; les ${rest} autres restent à moins de 1,5 °C.` : '.'}`;
+        ? `At ${hh}: ${list || 'no model is off by more than 1.5 °C'}${big.length ? `; the other ${rest} stay within 1.5 °C.` : '.'}`
+        : `À ${hh}\u202f: ${list || 'aucun modèle ne se trompe de plus de 1,5 °C'}${big.length ? `\u202f; les ${rest} autres restent à moins de 1,5 °C.` : '.'}`;
     }
+    const vals = M.map((m) => (F.view === 'error' ? (F.fixed ? m.fixed : m.raw) : m.bias[F.hour]));
+    const top = F.view === 'error' ? Math.max(...M.map((m) => m.raw)) : Math.max(...M.map((m) => Math.max(...m.bias.map(Math.abs))));
+    mini.className = 'mini ' + (F.view === 'error' ? 'mini-err' : 'mini-bias');
+    mini.innerHTML = M.map((m, i) => {
+      const v = vals[i], cls = F.view === 'error' ? (F.fixed ? 'cold' : 'warm') : v >= 0 ? 'warm' : 'blue';
+      const txt = Math.abs(v) < 0.05 ? nf(0, F.view === 'error' ? 2 : 1) : nf(v, F.view === 'error' ? 2 : 1, F.view !== 'error');
+      return `<li><span class="mn">${m.name}</span><span class="mb"><i class="${cls}${v < 0 ? ' neg' : ''}" style="--v:${(Math.abs(v) / top).toFixed(3)}"></i></span><span class="mv num">${txt} °C</span></li>`;
+    }).join('');
   }
   document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { F.view = b.dataset.view; renderInstrument(); }));
   fixBtn.addEventListener('click', () => { F.fixed = !F.fixed; renderInstrument(); });
   hourInput.addEventListener('input', () => { F.hour = +hourInput.value; renderInstrument(); });
 
-  // ---------------- flight progress ----------------
-  const chapters = [...document.querySelectorAll('.chapter')];
-  const routeLinks = [...document.querySelectorAll('.route a')];
-  let tops = [];
-  function measure() { tops = chapters.map((c) => c.offsetTop).concat(document.documentElement.scrollHeight); }
-  function progress(y) {
-    const mid = y + innerHeight * 0.35;
-    let i = 0;
-    while (i < chapters.length - 1 && mid >= tops[i + 1]) i++;
-    const f = Math.min(1, Math.max(0, (mid - tops[i]) / (tops[i + 1] - tops[i])));
-    F.k = Math.min(chapters.length - 1, i + f);
-    const cur = Math.round(F.k - 0.3 < 0 ? 0 : Math.min(chapters.length - 1, Math.floor(F.k + 0.3)));
-    routeLinks.forEach((a, n) => (n === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
-  }
-  addEventListener('resize', measure);
-  if (window.ResizeObserver) new ResizeObserver(measure).observe(document.querySelector('main'));
-  addEventListener('load', measure);
+  // ---------------- the tour ----------------
+  const chapters = [...document.querySelectorAll('.chapter')], N = chapters.length;
+  const stepLinks = [...document.querySelectorAll('.steps a')];
+  const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+  const pos = document.getElementById('pos'), bar = document.getElementById('bar'), deck = document.querySelector('.deck');
+  chapters.forEach((c) => { const h = c.querySelector('h1, h2'); if (h) h.tabIndex = -1; });
+  let cur = 0, anim = 0;
 
-  let lenis = null;
-  if (window.Lenis && !still) {
-    lenis = new Lenis({ duration: 1.3, easing: (x) => 1 - Math.pow(1 - x, 4) });
-    lenis.on('scroll', ({ scroll }) => progress(scroll));
-    const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-  } else {
-    addEventListener('scroll', () => progress(scrollY), { passive: true });
+  function renderDeck() {
+    stepLinks.forEach((a, n) => (n === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+    prevBtn.disabled = cur === 0; nextBtn.querySelector('span').textContent = t(cur === N - 1 ? 'restart' : 'next');
+    pos.textContent = t('pos').replace('{n}', cur + 1).replace('{total}', N).replace('{name}', stepLinks[cur].textContent);
+    bar.style.transform = `scaleX(${cur / (N - 1)})`;
   }
-  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-    const target = document.querySelector(a.getAttribute('href'));
-    if (!target) return;
+
+  // where the scene should be centred: the screen area the text leaves free
+  function computeFrame() {
+    const w = innerWidth, h = innerHeight, c = chapters[cur];
+    const nav = document.querySelector('.nav').getBoundingClientRect().bottom;
+    const r = (c.querySelector('.stack') || c.querySelector('.panel')).getBoundingClientRect();
+    const wide = w / h >= 1.05, hero = c.matches('.intro, .outro');
+    let x0 = 0, x1 = w, y0 = nav, y1 = deck.getBoundingClientRect().top - 8;
+    if (wide && hero) x0 = w * 0.45;
+    else if (wide) x0 = Math.min(w * 0.7, r.right + 16);
+    else y1 = Math.max(y0 + 120, r.top - 8);
+    const fit = Math.min((x1 - x0) / 1.6, y1 - y0);
+    F.frame = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, dH: Math.min(h * 1.05, fit * (wide ? 1.35 : 1.6)) };
+  }
+
+  function tween(a, b) {
+    cancelAnimationFrame(anim);
+    if (still || a === b) { F.k = b; return 0; }
+    const d = Math.min(3200, 1300 + 450 * Math.abs(b - a)), t0 = performance.now();
+    const run = (now) => {
+      const x = Math.min(1, (now - t0) / d), e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      F.k = a + (b - a) * e;
+      if (x < 1) anim = requestAnimationFrame(run);
+    };
+    anim = requestAnimationFrame(run);
+    return d;
+  }
+
+  function go(i, opt = {}) {
+    i = Math.max(0, Math.min(N - 1, i));
+    cur = i;
+    if (F.simple) { chapters[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); renderDeck(); return; }
+    const d = opt.instant ? (cancelAnimationFrame(anim), F.k = i, 0) : tween(F.k, i);
+    chapters.forEach((c, n) => {
+      const on = n === i;
+      c.style.setProperty('--in-delay', `${Math.round(d * 0.5)}ms`);
+      c.classList.toggle('on', on); c.inert = !on;
+      if (on) c.querySelectorAll('.panel, .stack').forEach((p) => { p.scrollTop = 0; });
+    });
+    computeFrame(); renderDeck(); markAll();
+    history.replaceState(null, '', i ? `#c${i}` : location.pathname + location.search);
+    if (opt.focus) chapters[i].querySelector('h1, h2')?.focus({ preventScroll: true });
+  }
+  prevBtn.addEventListener('click', () => go(cur - 1));
+  nextBtn.addEventListener('click', () => go(cur === N - 1 ? 0 : cur + 1));
+  document.querySelectorAll('a[href^="#c"]').forEach((a) => a.addEventListener('click', (e) => {
+    const m = a.getAttribute('href').match(/^#c(\d)$/); if (!m) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { duration: 2.2 }); else target.scrollIntoView();
-    history.replaceState(null, '', a.getAttribute('href'));
+    if (F.simple && a.id === 'start') { setSimple(false); go(1); return; }
+    go(+m[1], { focus: !a.closest('.deck') });
   }));
+
+  // can this element (or a panel around it) still scroll in this direction? then the gesture is for the panel
+  function canScroll(el, dir) {
+    for (let n = el instanceof Element ? el : null; n && n !== document.body; n = n.parentElement) {
+      if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) {
+        return dir > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0;
+      }
+    }
+    return false;
+  }
+  addEventListener('keydown', (e) => {
+    if (F.simple || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    const k = e.key, onCtl = e.target.closest('button, a');
+    let to = null;
+    if (k === 'ArrowRight' || k === 'PageDown' || (k === 'ArrowDown' && !canScroll(e.target, 1)) || (k === ' ' && !onCtl && !canScroll(e.target, 1))) to = cur + 1;
+    else if (k === 'ArrowLeft' || k === 'PageUp' || (k === 'ArrowUp' && !canScroll(e.target, -1))) to = cur - 1;
+    else if (k === 'Home') to = 0; else if (k === 'End') to = N - 1;
+    if (to === null) return;
+    e.preventDefault(); go(to);
+  });
+  let acc = 0, lock = 0, accT = 0;
+  addEventListener('wheel', (e) => {
+    if (F.simple || e.ctrlKey) return;
+    const dir = Math.sign(e.deltaY); if (!dir || canScroll(e.target, dir)) return;
+    const now = performance.now();
+    if (now < lock) { lock = Math.max(lock, now + 300); return; }
+    if (now - accT > 250) acc = 0; accT = now; acc += e.deltaY;
+    if (Math.abs(acc) > 40) { go(cur + Math.sign(acc)); acc = 0; lock = now + 900; }
+  }, { passive: true });
+  let touch = null;
+  addEventListener('touchstart', (e) => {
+    if (F.simple || e.touches.length > 1) { touch = null; return; }
+    const p = e.touches[0];
+    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('input') };
+  }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (!touch || touch.ctl) return;
+    const p = e.changedTouches[0], dx = touch.x - p.clientX, dy = touch.y - p.clientY, dt = performance.now() - touch.t;
+    const s = touch; touch = null;
+    if (dt > 900) return;
+    if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) { if (dy > 0 ? !s.down : !s.up) go(cur + Math.sign(dy)); }
+    else if (Math.abs(dx) > 60) go(cur + Math.sign(dx));
+  }, { passive: true });
+  // a panel with more text below gets a fade at its bottom edge
+  document.querySelectorAll('.chapter > .panel:not(.panel-hero), .stack').forEach((p) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'more-btn';
+    b.innerHTML = '<span data-i18n="more">Suite</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>';
+    b.addEventListener('click', () => p.scrollBy({ top: p.clientHeight * 0.7, behavior: still ? 'auto' : 'smooth' }));
+    p.appendChild(b);
+  });
+  const markMore = (p) => p.classList.toggle('more', !F.simple && p.scrollTop + p.clientHeight < p.scrollHeight - 4);
+  const markAll = () => document.querySelectorAll('.chapter > .panel:not(.panel-hero), .stack').forEach(markMore);
+  document.addEventListener('scroll', (e) => { if (e.target instanceof Element && e.target.matches('.panel, .stack')) markMore(e.target); }, { capture: true, passive: true });
+  addEventListener('resize', () => { if (!F.simple) computeFrame(); markAll(); });
+
+  // ---------------- simple version, pause ----------------
+  const simpleBtn = document.getElementById('simple'), pauseBtn = document.getElementById('pause');
+  function renderTools() {
+    simpleBtn.innerHTML = F.simple ? t('simple.off') : `<span class="tl">${t('simple')}</span><span class="ts">${t('simple.s')}</span>`; simpleBtn.setAttribute('aria-pressed', String(F.simple));
+    pauseBtn.textContent = t(F.paused ? 'pause.off' : 'pause'); pauseBtn.setAttribute('aria-pressed', String(F.paused));
+  }
+  function setSimple(on, keep = true) {
+    F.simple = on;
+    root.classList.toggle('simple', on); root.classList.toggle('tour', !on);
+    if (on) { cancelAnimationFrame(anim); chapters.forEach((c) => { c.inert = false; }); requestAnimationFrame(() => chapters[cur].scrollIntoView()); }
+    else { scrollTo(0, 0); go(cur, { instant: true }); }
+    if (keep) { try { localStorage.setItem('simple', on ? '1' : ''); } catch (e) {} }
+    renderTools(); markAll();
+  }
+  simpleBtn.addEventListener('click', () => setSimple(!F.simple));
+  const copyBtn = document.getElementById('copy');
+  copyBtn.addEventListener('click', () => {
+    const done = () => { copyBtn.textContent = t('copied'); setTimeout(() => { copyBtn.textContent = t('c6.copy'); }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText('hamzaidrissimeliani@gmail.com').then(done, () => {}); 
+  });
+  pauseBtn.addEventListener('click', () => { F.paused = !F.paused; renderTools(); });
+  addEventListener('worldfail', () => setSimple(true, false));
+  // in the simple version the page scrolls: keep track of the chapter in view
+  addEventListener('scroll', () => {
+    if (!F.simple) return;
+    const mid = innerHeight * 0.4;
+    chapters.forEach((c, n) => { const r = c.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) cur = n; });
+  }, { passive: true });
 
   // ---------------- start ----------------
   let initial = new URLSearchParams(location.search).get('lang');
   if (!initial) { try { initial = localStorage.getItem('lang'); } catch (e) {} }
   if (!initial && /^en\b/i.test(navigator.language || '')) initial = 'en';
-  measure();
-  if (initial === 'en') setLang('en'); else renderInstrument();
-  progress(scrollY);
+  if (initial === 'en') setLang('en'); else { renderInstrument(); renderTools(); }
+  const m = location.hash.match(/^#c(\d)$/);
+  cur = m ? Math.min(N - 1, +m[1]) : 0;
+  if (root.classList.contains('simple')) { F.simple = true; renderTools(); renderDeck(); if (m) requestAnimationFrame(() => chapters[cur].scrollIntoView()); }
+  else go(cur, { instant: true });
 
-  // the hero title rises once the map is ready (world.js fires 'worldready'; a timeout covers no-WebGL)
+  // the hero rises once the map is ready (world.js fires 'worldready'; a timeout covers no-WebGL)
   const rise = () => {
     if (still || rise.done) return; rise.done = true;
+    if (!F.simple) computeFrame();
     document.querySelectorAll('.hero-title .line > span').forEach((s, i) =>
       s.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: 1400, delay: 150 + i * 120, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
-    document.querySelectorAll('.hero-lead, .hint').forEach((s, i) =>
+    document.querySelectorAll('.intro .hero-lead, .hero-actions, .hint').forEach((s, i) =>
       s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: 700 + i * 120, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
   };
   addEventListener('worldready', rise);
