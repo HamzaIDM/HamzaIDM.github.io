@@ -4,7 +4,7 @@
   'use strict';
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const F = (window.FLIGHT = { k: 0, view: 'error', fixed: false, hour: 0, paused: false, simple: false, frame: null });
+  const F = (window.FLIGHT = { k: 0, view: 'error', fixed: false, hour: 0, paused: false, simple: false, frame: null, guess: null, said: null });
 
   // ---------------- FR / EN ----------------
   const FR = Object.assign({}, window.I18N_FR_EXTRA);
@@ -27,11 +27,12 @@
 
   // ---------------- the instrument ----------------
   const D = window.DGM, hourInput = document.getElementById('hour'), hourOut = document.getElementById('hour-v');
-  const fixBtn = document.getElementById('fix'), readout = document.getElementById('readout'), mini = document.getElementById('mini');
+  const fixBtn = document.getElementById('fix'), readout = document.getElementById('readout'), mini = document.getElementById('mini'), guessBox = document.getElementById('guess');
   function renderInstrument() {
     const M = D.models;
     document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === F.view)));
     document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.for !== F.view; });
+    guessBox.hidden = F.guess !== null; fixBtn.hidden = F.guess === null;
     fixBtn.textContent = F.fixed ? t('c3.unfix') : t('c3.fix');
     fixBtn.setAttribute('aria-pressed', String(F.fixed));
     const hh = String(D.hours[F.hour]).padStart(2, '0') + ' h';
@@ -43,6 +44,9 @@
         readout.textContent = en
           ? `Average error before correction: from ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) to ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`
           : `Erreur moyenne avant correction : de ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) à ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`;
+      } else if (F.said) {
+        const g = M.map((m) => m.gain), avg = Math.round(g.reduce((x, y) => x + y, 0) / g.length);
+        readout.textContent = `${t(F.said)}${root.lang === 'en' ? '' : '\u202f'}: ` + t('g.res').replace('{avg}', avg).replace('{min}', Math.round(Math.min(...g))).replace('{max}', Math.round(Math.max(...g)));
       } else {
         const a = M.find((m) => m.id === 'aifs'), gains = M.map((m) => m.gain);
         readout.textContent = en
@@ -67,8 +71,37 @@
     }).join('');
   }
   document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { F.view = b.dataset.view; renderInstrument(); }));
-  fixBtn.addEventListener('click', () => { F.fixed = !F.fixed; renderInstrument(); });
+  fixBtn.addEventListener('click', () => { F.fixed = !F.fixed; F.said = null; renderInstrument(); });
+  // guess first: the closest choice to the average gain is right
+  guessBox.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+    const g = +b.dataset.g;
+    if (g) {
+      const gains = D.models.map((m) => m.gain), avg = gains.reduce((x, y) => x + y, 0) / gains.length;
+      const best = [5, 25, 70].reduce((a, c) => (Math.abs(c - avg) < Math.abs(a - avg) ? c : a));
+      F.said = g === best ? 'g.ok' : 'g.no'; F.fixed = true;
+    }
+    F.guess = g; renderInstrument(); fixBtn.focus({ preventScroll: true });
+  }));
   hourInput.addEventListener('input', () => { F.hour = +hourInput.value; renderInstrument(); });
+
+  // ---------------- questions that reveal a detail ----------------
+  const peeks = [...document.querySelectorAll('.peek')];
+  peeks.forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    peeks.forEach((o) => { o.setAttribute('aria-expanded', 'false'); document.getElementById(o.getAttribute('aria-controls')).hidden = true; });
+    if (open) { b.setAttribute('aria-expanded', 'true'); const pk = document.getElementById(b.getAttribute('aria-controls')); pk.hidden = false; pk.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }
+    markAll();
+  }));
+  const qs = [...document.querySelectorAll('.q')], allBtn = document.getElementById('reveal-all');
+  function reveal(b) {
+    if (b.getAttribute('aria-expanded') === 'true') return;
+    b.setAttribute('aria-expanded', 'true');
+    const el = b.querySelector('.q-n'), n = +b.dataset.n;
+    if (!still) { const t0 = performance.now(), run = (now) => { const x = Math.min(1, (now - t0) / 800); el.textContent = Math.round(n * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); }
+    allBtn.hidden = qs.every((q) => q.getAttribute('aria-expanded') === 'true');
+  }
+  qs.forEach((b) => b.addEventListener('click', () => reveal(b)));
+  allBtn.addEventListener('click', () => { qs.forEach(reveal); });
 
   // ---------------- the tour ----------------
   const chapters = [...document.querySelectorAll('.chapter')], N = chapters.length;
@@ -122,11 +155,18 @@
       const on = n === i;
       c.style.setProperty('--in-delay', `${Math.round(d * 0.5)}ms`);
       c.classList.toggle('on', on); c.inert = !on;
-      if (on) c.querySelectorAll('.panel, .stack').forEach((p) => { p.scrollTop = 0; });
+      if (on) c.querySelectorAll('.scroll, .panel-hero').forEach((p) => { p.scrollTop = 0; });
     });
     computeFrame(); renderDeck(); markAll();
+    if (i === 1 && !go.counted && !still) { go.counted = true; setTimeout(countdown, Math.round(d * 0.5) + 300); }
     history.replaceState(null, '', i ? `#c${i}` : location.pathname + location.search);
     if (opt.focus) chapters[i].querySelector('h1, h2')?.focus({ preventScroll: true });
+  }
+  function countdown() {
+    const el = document.querySelector('[data-i18n="c1.rank"]'), of = root.lang === 'en' ? ' of 386' : ' sur 386', t0 = performance.now();
+    const run = (now) => { const x = Math.min(1, (now - t0) / 1600), n = Math.max(1, Math.round(386 - 385 * (1 - Math.pow(1 - x, 3))));
+      if (x < 1) { el.textContent = n + of; requestAnimationFrame(run); } else el.innerHTML = t('c1.rank'); };
+    requestAnimationFrame(run);
   }
   prevBtn.addEventListener('click', () => go(cur - 1));
   nextBtn.addEventListener('click', () => go(cur === N - 1 ? 0 : cur + 1));
@@ -140,7 +180,7 @@
   // a click or tap anywhere that is not a control moves the tour on (selecting text does not)
   addEventListener('click', (e) => {
     if (F.simple || e.button !== 0 || e.defaultPrevented) return;
-    if (e.target.closest('a, button, input, label, select, textarea, summary, [contenteditable], .nav, .deck, .loader, .instrument')) return;
+    if (e.target.closest('a, button, input, label, select, textarea, summary, [contenteditable], .nav, .deck, .loader, .instrument, .pk, .quiz')) return;
     if (String(getSelection() || '').length) return;
     go(cur === N - 1 ? 0 : cur + 1);
   });
@@ -186,16 +226,18 @@
     if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx)) { if (dy > 0 ? !s.down : !s.up) go(cur + Math.sign(dy)); }
     else if (Math.abs(dx) > 60) go(cur + Math.sign(dx));
   }, { passive: true });
-  // a panel with more text below gets a fade at its bottom edge
-  document.querySelectorAll('.chapter > .panel:not(.panel-hero), .stack').forEach((p) => {
+  // a card's text scrolls in its own area; when there is more below, a fade and a "More" button under it
+  document.querySelectorAll('.chapter > .panel, .stack').forEach((p) => {
+    const sc = document.createElement('div'); sc.className = 'scroll';
+    while (p.firstChild) sc.appendChild(p.firstChild);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'more-btn';
     b.innerHTML = '<span data-i18n="more">Suite</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>';
-    b.addEventListener('click', () => p.scrollBy({ top: p.clientHeight * 0.7, behavior: still ? 'auto' : 'smooth' }));
-    p.appendChild(b);
+    b.addEventListener('click', () => sc.scrollBy({ top: sc.clientHeight * 0.7, behavior: still ? 'auto' : 'smooth' }));
+    p.append(sc, b);
   });
-  const markMore = (p) => p.classList.toggle('more', !F.simple && p.scrollTop + p.clientHeight < p.scrollHeight - 4);
-  const markAll = () => document.querySelectorAll('.chapter > .panel:not(.panel-hero), .stack').forEach(markMore);
-  document.addEventListener('scroll', (e) => { if (e.target instanceof Element && e.target.matches('.panel, .stack')) markMore(e.target); }, { capture: true, passive: true });
+  const markMore = (sc) => { const m = !F.simple && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4; sc.classList.toggle('more', m); sc.parentElement.classList.toggle('has-more', m); };
+  const markAll = () => document.querySelectorAll('.scroll').forEach(markMore);
+  document.addEventListener('scroll', (e) => { if (e.target instanceof Element && e.target.matches('.scroll')) markMore(e.target); }, { capture: true, passive: true });
   addEventListener('resize', () => { if (!F.simple) computeFrame(); markAll(); });
 
   // ---------------- simple version, pause ----------------

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217c">
+<link rel="stylesheet" href="style.css?v=20261217g">
 <script>(function(r){var s='';try{s=localStorage.getItem('simple')}catch(e){}r.classList.add('js',s?'simple':'tour')})(document.documentElement);</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -71,6 +71,7 @@
     <div class="panel panel-hero">
       <h1 class="hero-title"><span class="line"><span>Hamza</span></span> <span class="line"><span>Idrissi Meliani</span></span></h1>
       <p class="hero-lead" data-i18n="h.lead">Élève ingénieur à l’EHTP, à Casablanca. J’utilise les mathématiques et les données pour aider à prendre de meilleures décisions : planifier, organiser, prévoir.</p>
+      <p class="teaser" data-i18n="h.q">Une question pour la route : quel est le point commun entre des prévisions météo et une librairie ? Réponse à la fin de la visite.</p>
       <p class="hero-actions">
         <a class="btn" id="start" href="#c1" data-i18n="h.go">Commencer la visite</a>
         <a class="btn btn-ghost" href="#c4" data-i18n="h.projects">Voir mes projets</a>
@@ -114,6 +115,10 @@
         </div>
         <div class="view" data-for="error">
           <p class="how" data-i18n="c3.how1">Chaque colonne lumineuse est un modèle : plus elle est haute, plus il se trompe. Le bouton compare l’erreur avant (orange) et après ma correction (turquoise).</p>
+          <div class="guess" id="guess">
+            <p class="how q-lead" data-i18n="c3.g">Devinez d’abord : de combien ma correction réduit-elle l’erreur ?</p>
+            <div class="choices"><button type="button" class="choice" data-g="5">≈ 5 %</button><button type="button" class="choice" data-g="25">≈ 25 %</button><button type="button" class="choice" data-g="70">≈ 70 %</button><button type="button" class="skip-btn" data-g="0" data-i18n="c3.skip">Passer</button></div>
+          </div>
           <button type="button" class="btn" id="fix" aria-pressed="false" data-i18n="c3.fix">Corriger les erreurs</button>
         </div>
         <div class="view" data-for="bias" hidden>
@@ -131,13 +136,13 @@
   <section class="chapter" id="c4" data-chapter="4">
     <div class="panel panel-wide">
       <h2 data-i18n="c4.title">Mes projets</h2>
-      <p class="how" data-i18n="c4.how">Chaque titre ouvre le projet sur GitHub, avec son code.</p>
+      <p class="how" data-i18n="c4.how">Chaque titre ouvre le projet sur GitHub. Chaque question révèle un détail.</p>
       <ul class="works">
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/optimisation-ehtp" data-i18n="w2">Algorithmes d’optimisation, écrits de zéro</a><span data-i18n="w2d">Trouver la meilleure solution : le plus court chemin, le meilleur plan, le coût le plus bas. En Python, C et C++.</span></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="w1">Correction de modèles météo par IA</a><span data-i18n="w1d">Le travail du stage, en Python.</span></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" data-i18n="w3">Logiciel de caisse et de stock de la librairie familiale</a><span data-i18n="w3d">Un logiciel utilisé chaque jour, plus de 4 700 articles.</span></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/JeuDeMoulin" data-i18n="w4">Une IA qui joue au jeu de société du Moulin</a><span data-i18n="w4d">Elle cherche le meilleur coup à l’avance. En C.</span></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" data-i18n="w5">Les achats de 3 900 clients</a><span data-i18n="w5d">Analyse de données et tableaux de bord.</span></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/optimisation-ehtp" data-i18n="w2">Algorithmes d’optimisation, écrits de zéro</a><p class="wd"><span data-i18n="w2d">Trouver la meilleure solution : le plus court chemin, le meilleur plan, le coût le plus bas. En Python, C et C++.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w2" data-i18n="w2q">Pourquoi de zéro ?</button></p><p class="pk" id="pk-w2" data-i18n="w2a" hidden>Pour comprendre chaque méthode de l’intérieur. Chacune est testée sur un exemple dont on connaît déjà la réponse.</p></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="w1">Correction de modèles météo par IA</a><p class="wd"><span data-i18n="w1d">Le travail du stage, en Python.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w1" data-i18n="w1q">Quel modèle se trompait le plus ?</button></p><p class="pk" id="pk-w1" data-i18n="w1a" hidden>AIFS : 5,30 °C d’erreur en moyenne au départ, 2,93 °C après ma correction.</p></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" data-i18n="w3">Logiciel de caisse et de stock de la librairie familiale</a><p class="wd"><span data-i18n="w3d">Un logiciel utilisé chaque jour, plus de 4 700 articles.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w3" data-i18n="w3q">Utilisé par qui ?</button></p><p class="pk" id="pk-w3" data-i18n="w3a" hidden>Par la librairie de ma famille, et aujourd’hui par d’autres librairies : il en est à sa version 13, en français et en arabe.</p></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/JeuDeMoulin" data-i18n="w4">Une IA qui joue au jeu de société du Moulin</a><p class="wd"><span data-i18n="w4d">Un jeu de plateau très ancien, joué contre l’ordinateur.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w4" data-i18n="w4q">Pourriez-vous la battre ?</button></p><p class="pk" id="pk-w4" data-i18n="w4a" hidden>Elle calcule 3 coups à l’avance avant de choisir le sien. Écrite en C avec Youssef Taqi ; on peut y jouer dans un terminal.</p></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" data-i18n="w5">Les achats de 3 900 clients</a><p class="wd"><span data-i18n="w5d">Analyse de données et tableaux de bord.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w5" data-i18n="w5q">Qui dépense le plus ?</button></p><p class="pk" id="pk-w5" data-i18n="w5a" hidden>Les 18 à 31 ans. Et 79,9 % des clients sont des habitués, avec plus de 10 achats.</p></li>
       </ul>
     </div>
   </section>
@@ -147,17 +152,20 @@
       <p class="when num" data-i18n="c5.when">Depuis juillet 2026</p>
       <h2 data-i18n="c5.title">Président du Hassania IT Club</h2>
       <p data-i18n="c5.text">Le club informatique de l’EHTP : ateliers, compétitions et événements pour les élèves.</p>
-      <dl class="facts">
-        <div><dt data-i18n="c5.k1">membres du bureau</dt><dd class="num">9</dd></div>
-        <div><dt data-i18n="c5.k2">entretiens de recrutement</dt><dd class="num">57</dd></div>
-        <div><dt data-i18n="c5.k3">événements au programme</dt><dd class="num">10</dd></div>
-        <div><dt data-i18n="c5.k4">équipes à CODE IT 9.0</dt><dd class="num">40</dd></div>
-      </dl>
+      <p class="how" data-i18n="c5.how">Quatre chiffres sur le club : choisissez une question pour voir la réponse.</p>
+      <ul class="quiz">
+        <li><button type="button" class="q" aria-expanded="false" data-n="9"><span class="q-t" data-i18n="c5.q1">Combien de membres dans le bureau ?</span><span class="q-n num">9</span></button></li>
+        <li><button type="button" class="q" aria-expanded="false" data-n="57"><span class="q-t" data-i18n="c5.q2">Combien d’entretiens pour recruter ?</span><span class="q-n num">57</span></button></li>
+        <li><button type="button" class="q" aria-expanded="false" data-n="10"><span class="q-t" data-i18n="c5.q3">Combien d’événements au programme ?</span><span class="q-n num">10</span></button></li>
+        <li><button type="button" class="q" aria-expanded="false" data-n="40"><span class="q-t" data-i18n="c5.q4">Combien d’équipes à la compétition CODE IT 9.0 ?</span><span class="q-n num">40</span></button></li>
+      </ul>
+      <button type="button" class="skip-btn" id="reveal-all" data-i18n="c5.all">Tout révéler</button>
     </div>
   </section>
 
   <section class="chapter outro" id="c6" data-chapter="6">
     <div class="panel panel-hero">
+      <p class="answer" data-i18n="c6.a">Réponse à la question du début : des données et des mathématiques pour mieux décider, qu’il s’agisse de corriger une prévision ou de gérer 4 700 articles.</p>
       <h2 class="contact-title" data-i18n="c6.title">Travaillons ensemble</h2>
       <p class="hero-lead" data-i18n="c6.text">Je cherche un stage de 2 mois pour l’été 2027 : optimisation, modélisation, recherche opérationnelle ou data science.</p>
       <ul class="contact-links">
@@ -171,9 +179,9 @@
   </section>
 </main>
 
-<script src="data.js?v=20261217c" defer></script>
-<script src="i18n.js?v=20261217c" defer></script>
-<script src="main.js?v=20261217c" defer></script>
-<script type="module" src="world.js?v=20261217c"></script>
+<script src="data.js?v=20261217g" defer></script>
+<script src="i18n.js?v=20261217g" defer></script>
+<script src="main.js?v=20261217g" defer></script>
+<script type="module" src="world.js?v=20261217g"></script>
 </body>
 </html>

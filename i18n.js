@@ -5,6 +5,7 @@ window.I18N_EN = {
   "coach": "Click here, or anywhere on the screen", "coach2": "Tap here, or anywhere on the screen", "deck": "Tour steps", "prev": "Back", "next": "Next", "restart": "Start again", "pos": "Step {n} of {total}: {name}",
   "r0": "Home", "r3": "Internship", "r4": "Projects", "r5": "Club", "r6": "Contact",
   "h.lead": "Engineering student at EHTP in Casablanca. I use mathematics and data to help people make better decisions: plan, organise, forecast.",
+  "h.q": "A question for the road: what do weather forecasts and a bookshop have in common? The answer is at the end of the tour.",
   "h.go": "Start the tour", "h.projects": "See my projects", "h.contact": "Contact me",
   "h.hint": "A 7-step tour over Morocco. Click anywhere on the screen to move on, or use the buttons at the bottom, the ← → arrow keys or the mouse wheel.",
   "h.hint2": "Tap the screen to move on, or swipe up.",
@@ -20,22 +21,24 @@ window.I18N_EN = {
   "c3.how1": "Each column of light is one model: the taller it is, the more it gets wrong. The button compares the error before (orange) and after my correction (turquoise).",
   "c3.fix": "Correct the errors", "c3.unfix": "Show the error before",
   "c3.how2": "Drag the hour. Orange, going up: the model forecasts too warm. Blue, going down: too cold.",
-  "c3.hour": "Hour",
+  "c3.hour": "Hour", "c3.g": "Guess first: by how much does my correction reduce the error?", "c3.skip": "Skip",
+  "g.ok": "Well guessed", "g.no": "Not quite", "g.res": "{avg} % on average, from {min} to {max} % depending on the model.",
   "c3.report": "Read the report", "c3.code": "See the code",
-  "c4.title": "My projects", "c4.how": "Each title opens the project and its code on GitHub.",
-  "w2": "Optimisation algorithms, written from scratch", "w2d": "Finding the best solution: the shortest path, the best plan, the lowest cost. In Python, C and C++.",
-  "w1": "Correcting AI weather models", "w1d": "The internship work, in Python.",
-  "w3": "Checkout and stock software for the family bookshop", "w3d": "Software used every day, over 4,700 items.",
-  "w4": "An AI that plays the board game Nine Men’s Morris", "w4d": "It looks ahead for the best move. In C.",
-  "w5": "The purchases of 3,900 customers", "w5d": "Data analysis and dashboards.",
+  "c4.title": "My projects", "c4.how": "Each title opens the project on GitHub. Each question reveals a detail.",
+  "w2": "Optimisation algorithms, written from scratch", "w2d": "Finding the best solution: the shortest path, the best plan, the lowest cost. In Python, C and C++.", "w2q": "Why from scratch?", "w2a": "To understand each method from the inside. Each one is tested on an example whose answer is already known.",
+  "w1": "Correcting AI weather models", "w1d": "The internship work, in Python.", "w1q": "Which model was the most wrong?", "w1a": "AIFS: 5.30 °C of average error at first, 2.93 °C after my correction.",
+  "w3": "Checkout and stock software for the family bookshop", "w3d": "Software used every day, over 4,700 items.", "w3q": "Used by whom?", "w3a": "By my family’s bookshop, and now by other bookshops too: it is at version 13, in French and Arabic.",
+  "w4": "An AI that plays the board game Nine Men’s Morris", "w4d": "A very old board game, played against the computer.", "w4q": "Could you beat it?", "w4a": "It works out 3 moves ahead before choosing its own. Written in C with Youssef Taqi; you can play it in a terminal.",
+  "w5": "The purchases of 3,900 customers", "w5d": "Data analysis and dashboards.", "w5q": "Who spends the most?", "w5a": "People aged 18 to 31. And 79.9 % of customers are regulars, with more than 10 purchases.",
   "c5.when": "Since July 2026", "c5.title": "President of Hassania IT Club",
   "c5.text": "EHTP’s computer club: workshops, competitions and events for students.",
-  "c5.k1": "board members", "c5.k2": "recruitment interviews", "c5.k3": "events on the plan", "c5.k4": "teams at CODE IT 9.0",
+  "c5.how": "Four numbers about the club: pick a question to see the answer.", "c5.q1": "How many people on the board?", "c5.q2": "How many recruitment interviews?", "c5.q3": "How many events on the plan?", "c5.q4": "How many teams at the CODE IT 9.0 competition?", "c5.all": "Reveal all",
+  "c6.a": "The answer to the opening question: data and mathematics to make better decisions, whether correcting a forecast or managing 4,700 items.",
   "c6.title": "Let’s work together", "c6.text": "I am looking for a 2-month internship in summer 2027: optimisation, modelling, operations research or data science.",
   "c6.copy": "Copy the address", "copied": "Copied", "more": "More",
   "c6.credits": "Relief: Terrarium (AWS Open Data, Mapzen). Borders: Natural Earth. Internship data: DGM report 2026."
 };
-window.I18N_FR_EXTRA = { "c3.unfix": "Revoir l’erreur avant", "simple.off": "Visite 3D", "simple.s": "Texte", "pause.off": "Reprendre", "pos": "Étape {n} sur {total} : {name}", "restart": "Recommencer", "copied": "Copié", "more": "Suite" };
+window.I18N_FR_EXTRA = { "c3.unfix": "Revoir l’erreur avant", "simple.off": "Visite 3D", "simple.s": "Texte", "pause.off": "Reprendre", "pos": "Étape {n} sur {total} : {name}", "restart": "Recommencer", "g.ok": "Bien vu", "g.no": "Pas tout à fait", "g.res": "{avg} % en moyenne, de {min} à {max} % selon le modèle.", "copied": "Copié", "more": "Suite" };
 window.I18N_META = {
   fr: { title: "Hamza Idrissi Meliani · élève ingénieur à l’EHTP", desc: "Hamza Idrissi Meliani, élève ingénieur à l’EHTP : mathématiques, optimisation et données. Une visite en 7 étapes au-dessus du Maroc." },
   en: { title: "Hamza Idrissi Meliani · engineering student at EHTP", desc: "Hamza Idrissi Meliani, engineering student at EHTP: mathematics, optimisation and data. A 7-step tour over Morocco." }
