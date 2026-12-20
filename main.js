@@ -81,9 +81,9 @@
   const COLS = 43, crowd = svgEl('svg', { viewBox: `0 0 ${COLS * 10} 90` }, document.getElementById('crowd'));
   const heads = Array.from({ length: 386 }, (_, i) => svgEl('circle', { cx: (i % COLS) * 10 + 5, cy: Math.floor(i / COLS) * 10 + 5, r: 3 }, crowd));
   heads[0].classList.add('me'); heads[0].setAttribute('r', 4.6);
-  // club: one ring per number, one dot per person, event, team or interview
+  // club: one ring per number, one dot per person, event or interview
   const orbit = svgEl('svg', { viewBox: '-150 -150 300 300' }, document.getElementById('orbit')), rings = [];
-  [[8, 46, 8], [10, 78, 6], [40, 108, 4.4], [57, 138, 3.6]].forEach(([n, r, s], k) => {
+  [[8, 50, 8.5], [10, 92, 7], [57, 136, 4.2]].forEach(([n, r, s], k) => {
     svgEl('circle', { r, class: 'track' }, orbit);
     const g = svgEl('g', { class: `ring r${k}` }, orbit); rings.push(g);
     for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI - Math.PI / 2; svgEl('circle', { cx: (r * Math.cos(a)).toFixed(2), cy: (r * Math.sin(a)).toFixed(2), r: s, class: k === 0 && i === 0 ? 'me' : '' }, g); }

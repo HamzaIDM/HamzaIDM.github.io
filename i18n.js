@@ -28,7 +28,7 @@ window.I18N_EN = {
   "w4": "An AI that plays Nine Men’s Morris", "w4d": "It looks 3 moves ahead before playing its own.", "w4a": "Nine Men’s Morris is a very old board game: line up three pieces and you take one from your opponent. Written in C with Youssef Taqi; you play it in a terminal.",
   "w5": "The purchases of 3,900 customers", "w5d": "From raw data to a dashboard.", "w5a": "Cleaned in Python, questioned in SQL, shown in Power BI. People aged 18 to 31 spend the most, and 79.9 % of customers are regulars.",
   "c5.when": "Since July 2026", "c5.title": "President of Hassania IT Club",
-  "c5.text": "EHTP’s computer club runs workshops, competitions and events for students. I lead the team that prepares them and look for the partners who make them possible.", "c5.q1": "board members, me in orange", "c5.q2": "recruitment interviews", "c5.q3": "events on the plan", "c5.q4": "teams at the CODE IT 9.0 competition",
+  "c5.text": "EHTP’s computer club runs workshops, competitions and events for students. I lead the team that prepares them and look for the partners who make them possible.", "c5.q1": "board members, me in orange", "c5.q2": "recruitment interviews", "c5.q3": "events on the plan",
   "c6.title": "Let’s work together", "c6.text": "I am looking for a 2-month internship in summer 2027: optimisation, modelling, operations research or data science.",
   "c6.copy": "Copy the address", "copied": "Copied", "more": "More",
   "c6.credits": "Relief: Terrarium (AWS Open Data, Mapzen). Borders: Natural Earth. Internship data: DGM report 2026."
