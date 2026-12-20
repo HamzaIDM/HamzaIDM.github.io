@@ -2,8 +2,8 @@
  * paper: oklch(0.2 0.045 260) · accent: oklch(0.80 0.15 62) with a teal twin oklch(0.82 0.11 195), warm and cold bias · display: Newsreader · body: Onest · hero: his name over the whole country at night, one plain sentence, two buttons · nav: name, simple version, pause, FR/EN; a bottom bar with Back, the seven steps and Next · footer: the contact step · imagery: the product built, a WebGL relief from open elevation data · signature: a round trip over seven cities, played on the real 3D map
  * axes: dark/roman-serif/warm · posture: immersive · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, the panels sit on a moving scene; they are near-opaque glass and the scene is framed in the space they leave free */
-@import url("./tokens.css?v=20261220b");
-@import url("./base.css?v=20261220b");
+@import url("./tokens.css?v=20261220c");
+@import url("./base.css?v=20261220c");
 
 :root {
   --text-hero: clamp(3rem, 6.2vw + 0.5rem, 7.5rem);
@@ -117,11 +117,21 @@ html.rising .panel-hero .scroll { overflow: hidden !important; }
 
 /* pictures first; the text waits behind "Read more" */
 .read { margin-top: var(--space-md); }
-.read summary { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 36px; font-size: var(--text-md); color: var(--color-ink-2); cursor: pointer; list-style: none; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.25em; transition: color var(--dur-short) var(--ease-out); }
+.read summary { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0 var(--space-lg); font-size: var(--text-md); font-weight: 600; color: var(--color-paper); background: var(--color-ink); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); cursor: pointer; list-style: none; transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .read summary::-webkit-details-marker { display: none; }
-.read summary::before { content: "+"; width: 1ch; font-weight: 600; color: var(--color-accent); }
-.read[open] summary::before { content: "−"; }
-.read summary:hover { color: var(--color-ink); }
+.read summary::after { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); transition: transform var(--dur-short) var(--ease-out); }
+.read summary:hover { background: var(--color-accent); border-color: var(--color-accent); }
+/* once open, the text matters more than the button */
+.read[open] summary { color: var(--color-ink); background: none; border-color: var(--color-muted); }
+.read[open] summary:hover { background: var(--color-paper-3); }
+.read[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.read .rl, .read[open] .rm { display: none; }
+.read[open] .rl { display: inline; }
+/* the text version shows every text, so it needs no button */
+html.simple .read summary { display: none; }
+/* the arrow nods twice on arrival, until the visitor has opened one text */
+html.tour:not(.has-read) .chapter.on .read summary::after { animation: nod 900ms var(--ease-in-out) 1.4s 2; }
+@keyframes nod { 50% { transform: translateY(3px) rotate(45deg); } }
 .read p { margin-top: var(--space-xs); }
 
 .crowd { margin-top: var(--space-lg); }
@@ -167,7 +177,7 @@ html.tour .work:not(.on) { display: none; }
 .work h3 a { text-decoration-color: var(--color-accent); text-underline-offset: 0.18em; transition: color var(--dur-short) var(--ease-out); }
 .work h3 a:hover { color: var(--color-accent); }
 .work .short { margin-top: var(--space-2xs); font-size: var(--text-md); }
-.work .read { margin-top: var(--space-2xs); }
+.work .read { margin-top: var(--space-sm); }
 .art { display: block; }
 .art-opt .lv { fill: none; stroke: var(--color-cold); stroke-opacity: 0.45; } .art-opt .lv ellipse { stroke-width: 1.6; }
 .art-opt .descent { fill: none; stroke: var(--color-accent); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
@@ -180,7 +190,7 @@ html.tour .chapter.on .work.on .descent { animation: draw 2.4s var(--ease-in-out
 
 /* club: each ring is a number, each dot is one person, event or interview */
 .club { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-lg); margin-top: var(--space-md); }
-.orbit svg { width: 100%; height: auto; max-height: min(300px, 100svh - 380px); overflow: visible; }
+.orbit svg { width: 100%; height: auto; max-height: clamp(130px, 100svh - 440px, 300px); overflow: visible; }
 .orbit text { font-family: var(--font-display); font-size: 20px; fill: var(--color-ink); }
 .track { fill: none; stroke: var(--color-rule); }
 .ring { fill: var(--color-ink-2); transform-origin: 0 0; animation: spin 60s linear infinite; transition: opacity var(--dur-short) var(--ease-out); }
@@ -240,6 +250,7 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
   .nav { background: var(--color-glass); backdrop-filter: blur(10px); border-bottom: var(--rule-hair) solid var(--color-rule); }
   html.tour .chapter { align-items: flex-end; padding: var(--space-xs) var(--gutter); }
   html.tour .chapter:not(.intro):not(.outro) > .panel { max-height: 58%; }
+  html.tour #c4 > .panel, html.tour #c5 > .panel { max-height: 68%; }
   .panel { max-width: 40rem; padding: var(--space-lg); }
   .panel-hero { padding: 0; }
   .fact-n, .km b, .keys b { font-size: var(--text-2xl); }
@@ -264,7 +275,7 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
   .when { margin: 0 0 var(--space-3xs) !important; }
   .short, .game-q { font-size: var(--text-md); }
   .btn { margin-top: var(--space-sm); min-height: 44px; }
-  .read { margin-top: var(--space-2xs); }
+  .read { margin-top: var(--space-sm); }
   .tn { display: none; } .tp { height: 46px; }
   .pic { height: clamp(120px, 100svh - 600px, 220px); }
   .work h3 { font-size: var(--text-lg); }
@@ -343,7 +354,8 @@ html.simple .mini, html.no-gl .mini, html:not(.js) .mini { display: grid; }
 }
 
 /* a card with more text below: a fade and a "More" button */
-.more-btn { display: none; flex: none; margin: var(--space-xs) auto 0; align-items: center; gap: var(--space-2xs); min-height: 36px; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-3); color: var(--color-ink); font-size: var(--text-sm); cursor: pointer; }
+.more-btn { display: none; flex: none; margin: var(--space-xs) auto 0; align-items: center; gap: var(--space-xs); min-height: 40px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
+.more-btn:hover { background: var(--color-accent); border-color: var(--color-accent); }
 .more-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .has-more > .more-btn { display: flex; }
 .deck-next { position: relative; }
@@ -355,5 +367,5 @@ html:not(.moved) .deck-next::before { animation: ring 1.8s var(--ease-out) infin
 
 @media (prefers-reduced-motion: reduce) {
   html.tour .chapter, html.tour .chapter.on { transition: none; }
-  html:not(.moved) .deck-next::before, .ring, html.tour .chapter.on .work.on .descent { animation: none; }
+  html:not(.moved) .deck-next::before, .ring, html.tour .chapter.on .work.on .descent, html.tour:not(.has-read) .chapter.on .read summary::after { animation: none; }
 }

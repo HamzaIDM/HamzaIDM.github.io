@@ -5,7 +5,7 @@ window.I18N_EN = {
   "r0": "Home", "r3": "Internship", "r4": "Projects", "r5": "Club", "r6": "Contact",
   "h.lead": "Engineering student at EHTP in Casablanca. I use mathematics and data to help people make better decisions.",
   "h.go": "Start the tour", "h.projects": "See my projects", "h.contact": "Contact me",
-  "read": "Read more", "plane": "Plane: drag it to fly along the route", "tip": "Drag the plane!",
+  "read": "Read more", "less": "Show less", "plane": "Plane: drag it to fly along the route", "tip": "Drag the plane!",
   "fly.mouse": "Click to fly to {city}", "fly.touch": "Tap to fly to {city}",
   "g.cities": "Cities of the game", "g.q": "Find the shortest round trip: pick the 6 other cities on the map, in order.", "g.you": "your trip", "g.best": "the shortest",
   "g.solve": "Show the solution", "g.reset": "Try again", "g.win": "You found it! There were 360 possible trips.", "g.lose": "{d} km too long. There were 360 possible trips.", "g.shown": "The best of 360 possible trips. With 15 cities, there would be 43 billion.",
@@ -30,7 +30,7 @@ window.I18N_EN = {
   "c5.when": "Since July 2026", "c5.title": "President of Hassania IT Club",
   "c5.text": "EHTP’s computer club runs workshops, competitions and events for students. I lead the team that prepares them and look for the partners who make them possible.", "c5.q1": "board members, me in orange", "c5.q2": "recruitment interviews", "c5.q3": "events on the plan",
   "c6.title": "Let’s work together", "c6.text": "I am looking for a 2-month internship in summer 2027: optimisation, modelling, operations research or data science.",
-  "c6.copy": "Copy the address", "copied": "Copied", "more": "More",
+  "c6.copy": "Copy the address", "copied": "Copied", "more": "See the rest",
   "c6.credits": "Relief: Terrarium (AWS Open Data, Mapzen). Borders: Natural Earth. Internship data: DGM report 2026."
 };
 window.I18N_FR_EXTRA = { "c3.unfix": "Revoir l’erreur avant", "simple.off": "Visite 3D", "simple.s": "Texte", "pause.off": "Reprendre", "pos": "Étape {n} sur {total} : {name}", "restart": "Recommencer", "copied": "Copié", "more": "Suite",

@@ -284,7 +284,7 @@
     const sc = document.createElement('div'); sc.className = 'scroll';
     while (p.firstChild) sc.appendChild(p.firstChild);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'more-btn';
-    b.innerHTML = '<span data-i18n="more">Suite</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>';
+    b.innerHTML = '<span data-i18n="more">Voir la suite</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>';
     b.addEventListener('click', () => sc.scrollBy({ top: sc.clientHeight * 0.7, behavior: still ? 'auto' : 'smooth' }));
     p.append(sc, b);
   });
@@ -294,7 +294,7 @@
   addEventListener('resize', () => { routeW = 0; setPlane(F.simple ? cur : F.k); if (!F.simple) computeFrame(); markAll(); });
   // "Read more": the text opens under the picture
   const reads = [...document.querySelectorAll('details.read')];
-  reads.forEach((d) => d.addEventListener('toggle', () => { if (F.simple) return; computeFrame(); markAll(); if (d.open) d.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }));
+  reads.forEach((d) => d.addEventListener('toggle', () => { if (F.simple) return; if (d.open) root.classList.add('has-read'); computeFrame(); markAll(); if (d.open) d.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }));
 
   // ---------------- simple version, pause ----------------
   const simpleBtn = document.getElementById('simple'), pauseBtn = document.getElementById('pause');
