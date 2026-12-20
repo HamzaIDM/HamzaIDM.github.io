@@ -47,32 +47,38 @@
     (function next(o, left) { if (!left.length) { const l = tripKm([...o, 0]); if (l < len - 1e-9) { len = l; best = [...o, 0]; } return; } left.forEach((c) => next([...o, c], left.filter((x) => x !== c))); })([0], CITIES.map((_, i) => i).slice(1));
     return { order: best, len };
   })();
+  const touchy = matchMedia('(pointer: coarse)').matches;
   const game = document.getElementById('game'), pinsBox = document.getElementById('pins'), gMsg = document.getElementById('game-msg');
   const gSolve = document.getElementById('g-solve'), gReset = document.getElementById('g-reset'), kmYou = document.getElementById('km-you'), kmBest = document.getElementById('km-best');
-  let trip = [0], end = ''; // end: '' while playing, then 'win', 'lose' or 'shown'
+  let trip = [0], end = '', note = ''; // end: '' while playing, then 'win', 'lose' or 'shown'
   const cityName = (c) => (root.lang === 'en' && c[3]) || c[0];
   const pins = CITIES.map((c, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'town' + (i ? '' : ' home'); b.innerHTML = '<i></i><span></span>';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'town' + (i ? '' : ' home'); b.innerHTML = i ? '<i></i><span></span>' : '<i></i><em></em><span></span>';
     b.addEventListener('click', () => visit(i)); pinsBox.appendChild(b);
     F.pins.push({ el: b, lon: c[1], lat: c[2], on: () => cur === 2 && !F.simple }); return b;
   });
   const roundKm = (x) => `${Math.round(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR')} km`;
   function renderGame() {
-    pins.forEach((b, i) => { b.lastChild.textContent = cityName(CITIES[i]); const n = trip.indexOf(i); b.classList.toggle('seen', n >= 0); b.firstChild.textContent = i && n > 0 ? n : ''; b.disabled = !!end || (n >= 0); });
+    pins.forEach((b, i) => { b.lastChild.textContent = cityName(CITIES[i]); const n = trip.indexOf(i); b.classList.toggle('seen', n >= 0); b.firstChild.textContent = i && n > 0 ? n : ''; b.disabled = !!end || (i > 0 && n > 0); });
+    pins[0].children[1].textContent = t('g.start'); pinsBox.classList.toggle('wait', !end && trip.length === 1);
+    const left = CITIES.length - trip.length, ask = note || (left === 6 ? (touchy ? 'g.first.t' : 'g.first') : left === 1 ? 'g.last' : 'g.next');
     kmYou.textContent = roundKm(tripKm(trip)); kmBest.textContent = roundKm(BEST.len);
     document.getElementById('km-bestbox').hidden = !end; gSolve.hidden = !!end; gReset.hidden = !end && trip.length < 2;
-    gMsg.textContent = end ? t('g.' + end).replace('{d}', Math.round(tripKm(trip) - BEST.len).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR')) : '';
+    gMsg.textContent = end ? t('g.' + end).replace('{d}', Math.round(tripKm(trip) - BEST.len).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR')) : t(ask).replace('{n}', left);
+    gMsg.classList.toggle('ask', !end);
     F.trip = { v: F.trip.v + 1, you: trip.slice(), best: end && end !== 'win' ? BEST.order : null, cities: CITIES };
     markAll();
   }
   function visit(i) {
-    if (end || trip.includes(i)) return;
-    trip.push(i);
+    if (end) return;
+    if (!i) { note = trip.length > 1 ? 'g.back' : 'g.home'; renderGame(); return; } // Casablanca is where the truck already is
+    if (trip.includes(i)) return;
+    note = ''; trip.push(i);
     if (trip.length === CITIES.length) { trip.push(0); end = tripKm(trip) - BEST.len < 1 ? 'win' : 'lose'; }
     renderGame();
   }
-  gSolve.addEventListener('click', () => { end = 'shown'; if (trip.length < CITIES.length) trip = [0]; renderGame(); gReset.focus({ preventScroll: true }); });
-  gReset.addEventListener('click', () => { trip = [0]; end = ''; renderGame(); });
+  gSolve.addEventListener('click', () => { end = 'shown'; note = ''; if (trip.length < CITIES.length) trip = [0]; renderGame(); gReset.focus({ preventScroll: true }); });
+  gReset.addEventListener('click', () => { trip = [0]; end = note = ''; renderGame(); });
 
   // ---------------- pictures drawn from the numbers ----------------
   const NS = 'http://www.w3.org/2000/svg';
@@ -139,7 +145,7 @@
   plane.addEventListener('pointerup', drop); plane.addEventListener('pointercancel', drop);
 
   // one hint at a time: first where to click, on the map or beside the mouse; then, once, that the plane can be dragged
-  const fly = document.getElementById('fly'), NEXT = { 0: CITIES[2], 1: CITIES[0] }, touchy = matchMedia('(pointer: coarse)').matches;
+  const fly = document.getElementById('fly'), NEXT = { 0: CITIES[2], 1: CITIES[0] };
   let moves = 0, tipTimer = 0;
   const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini';
   F.pins.push({ el: fly, label: true, lon: CITIES[2][1], lat: CITIES[2][2], on: () => cur === 0 && !F.simple && !fly.follow });

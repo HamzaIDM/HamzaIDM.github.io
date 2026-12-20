@@ -2,7 +2,7 @@
 
 My portfolio, in French and English: **https://hamzaidm.github.io**
 
-A 7-step tour flies a camera over a 3D relief of Morocco, one step per click (Next / Back buttons, arrow keys, one wheel turn or one swipe), from Fès, where I studied first, to Casablanca and the EHTP. At Casablanca, the map turns into a small travelling-salesman game: pick six cities in order and compare your round trip with the shortest of the 360 possible ones. Each step shows a picture first; "Read more" opens the text.
+A 7-step tour flies a camera over a 3D relief of Morocco, one step per click (Next / Back buttons, arrow keys, one wheel turn or one swipe), from Fès, where I studied first, to Casablanca and the EHTP. At Casablanca, the map turns into a small travelling-salesman game: a truck starts in Casablanca, delivers to six cities and comes back; a line on the card says what to do next, and the end compares your route with the shortest of the 360 possible ones. Each step shows a picture first; "Read more" opens the text.
 
 ## How it is built
 

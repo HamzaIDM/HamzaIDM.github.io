@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261220c">
+<link rel="stylesheet" href="style.css?v=20261220d">
 <script>(function(r){var s='';try{s=localStorage.getItem('simple')}catch(e){}r.classList.add('js',s?'simple':'tour')})(document.documentElement);</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -77,7 +77,7 @@
   <section class="chapter intro" id="c0" data-chapter="0">
     <div class="panel panel-hero">
       <h1 class="hero-title"><span class="line"><span>Hamza</span></span> <span class="line"><span>Idrissi Meliani</span></span></h1>
-      <p class="hero-lead" data-i18n="h.lead">Élève ingénieur à l’EHTP, à Casablanca. J’utilise les mathématiques et les données pour aider à prendre de meilleures décisions.</p>
+      <p class="hero-lead" data-i18n="h.lead">Élève ingénieur à l’École Hassania des Travaux Publics (EHTP), à Casablanca. J’utilise les mathématiques et les données pour aider à prendre de meilleures décisions.</p>
       <p class="hero-actions">
         <a class="btn" id="start" href="#c1" data-i18n="h.go">Commencer la visite</a>
         <a class="btn btn-ghost" href="#c4" data-i18n="h.projects">Voir mes projets</a>
@@ -91,19 +91,19 @@
       <p class="when num" data-i18n="c1.when">2020 à 2025</p>
       <h2 data-i18n="c1.title">Fès : les bases scientifiques</h2>
       <div class="crowd" id="crowd" aria-hidden="true"></div>
-      <p class="fact"><span class="fact-n num" data-i18n="c1.rank">1<sup>er</sup> sur 386</span> <span data-i18n="c1.fact">de la promotion DEUST</span></p>
+      <p class="fact"><span class="fact-n num" data-i18n="c1.rank">1<sup>er</sup> sur 386</span> <span data-i18n="c1.fact">étudiants, moi en orange</span></p>
       <details class="read"><summary><span class="rm" data-i18n="read">En savoir plus</span><span class="rl" data-i18n="less">Réduire</span></summary><p data-i18n="c1.text">Un bac sciences physiques en 2023, puis deux ans d’études en mathématiques, informatique et physique (DEUST) à la Faculté des Sciences et Techniques de Fès.</p></details>
     </div>
   </section>
 
   <section class="chapter" id="c2" data-chapter="2">
     <div class="panel">
-      <p class="when num" data-i18n="c2.when">Depuis 2025</p>
+      <p class="when num" data-i18n="c2.when">Depuis 2025, aujourd’hui en 2e année</p>
       <h2 data-i18n="c2.title">Casablanca : l’école d’ingénieurs</h2>
       <div class="game" id="game">
-        <p class="game-q" data-i18n="g.q">Trouvez le tour le plus court : choisissez les 6 autres villes sur la carte, dans l’ordre.</p>
-        <p class="game-km num" aria-live="polite"><span class="km"><b id="km-you">0 km</b> <span data-i18n="g.you">votre tour</span></span> <span class="km km-best" id="km-bestbox" hidden><b id="km-best"></b> <span data-i18n="g.best">le plus court</span></span></p>
+        <p class="game-q" data-i18n="g.q">Un camion part de Casablanca, livre les 6 autres villes et revient. Quel est le trajet le plus court ?</p>
         <p class="game-msg" id="game-msg" aria-live="polite"></p>
+        <p class="game-km num" aria-live="polite"><span class="km"><b id="km-you">0 km</b> <span data-i18n="g.you">votre trajet</span></span> <span class="km km-best" id="km-bestbox" hidden><b id="km-best"></b> <span data-i18n="g.best">le plus court</span></span></p>
         <p class="game-act"><button type="button" class="btn btn-ghost" id="g-solve" data-i18n="g.solve">Montrer la solution</button> <button type="button" class="skip-btn" id="g-reset" data-i18n="g.reset" hidden>Recommencer</button></p>
       </div>
       <p class="short" data-i18n="c2.line">À l’EHTP, j’apprends à résoudre ce genre de problème avec des mathématiques.</p>
@@ -113,13 +113,13 @@
 
   <section class="chapter" id="c3" data-chapter="3">
     <div class="panel">
-      <p class="when num" data-i18n="c3.when">Stage, juillet et août 2026</p>
+      <p class="when num" data-i18n="c3.when">Stage à la météo nationale, été 2026</p>
       <h2 data-i18n="c3.title">Des prévisions météo plus justes</h2>
-      <p class="short" data-i18n="c3.line">Chaque colonne est l’erreur d’un modèle d’IA qui prévoit la température.</p>
+      <p class="short" data-i18n="c3.line">Chaque colonne est l’erreur d’un modèle d’IA. Appuyez sur le bouton pour la corriger.</p>
       <p class="fact"><span class="fact-n num" id="err"></span> <span data-i18n="c3.err">d’erreur moyenne</span></p>
       <ol class="mini" id="mini"></ol>
       <button type="button" class="btn" id="fix" aria-pressed="false" data-i18n="c3.fix">Corriger les erreurs</button>
-      <details class="read"><summary><span class="rm" data-i18n="read">En savoir plus</span><span class="rl" data-i18n="less">Réduire</span></summary><p data-i18n="c3.text">À la Direction Générale de la Météorologie, j’ai comparé les prévisions de 8 modèles d’intelligence artificielle avec ce que 34 stations ont vraiment mesuré, puis j’ai corrigé leurs erreurs.</p>
+      <details class="read"><summary><span class="rm" data-i18n="read">En savoir plus</span><span class="rl" data-i18n="less">Réduire</span></summary><p data-i18n="c3.text">En juillet et août 2026, à la Direction Générale de la Météorologie (DGM), j’ai comparé les prévisions de 8 modèles d’intelligence artificielle avec ce que 34 stations ont vraiment mesuré, puis j’ai corrigé leurs erreurs.</p>
       <p class="links"><a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p></details>
     </div>
   </section>
@@ -177,7 +177,7 @@
         <div class="orbit" id="orbit" aria-hidden="true"></div>
         <ul class="keys" id="keys">
           <li data-r="0"><b class="num">8</b> <span data-i18n="c5.q1">membres du bureau, dont moi en orange</span></li>
-          <li data-r="1"><b class="num">10</b> <span data-i18n="c5.q3">événements au programme</span></li>
+          <li data-r="1"><b class="num">10</b> <span data-i18n="c5.q3">événements prévus cette année</span></li>
           <li data-r="2"><b class="num">57</b> <span data-i18n="c5.q2">entretiens de recrutement</span></li>
         </ul>
       </div>
@@ -200,9 +200,9 @@
   </section>
 </main>
 
-<script src="data.js?v=20261220c" defer></script>
-<script src="i18n.js?v=20261220c" defer></script>
-<script src="main.js?v=20261220c" defer></script>
-<script type="module" src="world.js?v=20261220c"></script>
+<script src="data.js?v=20261220d" defer></script>
+<script src="i18n.js?v=20261220d" defer></script>
+<script src="main.js?v=20261220d" defer></script>
+<script type="module" src="world.js?v=20261220d"></script>
 </body>
 </html>
