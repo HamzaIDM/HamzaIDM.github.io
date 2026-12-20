@@ -4,7 +4,7 @@
   'use strict';
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const F = (window.FLIGHT = { k: 0, view: 'error', fixed: false, hour: 0, paused: false, simple: false, frame: null, guess: null, said: null });
+  const F = (window.FLIGHT = { k: 0, fixed: false, paused: false, simple: false, frame: null, pins: [], trip: { v: 0, you: [], best: null } });
 
   // ---------------- FR / EN ----------------
   const FR = Object.assign({}, window.I18N_FR_EXTRA);
@@ -21,87 +21,84 @@
     document.querySelector('meta[name="description"]').setAttribute('content', meta.desc);
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     if (chosen) { try { localStorage.setItem('lang-choice', l); } catch (e) {} }
-    renderInstrument(); renderTools(); renderDeck();
+    renderInstrument(); renderTools(); renderDeck(); renderGame(); renderFly();
   }
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
 
-  // ---------------- the instrument ----------------
-  const D = window.DGM, hourInput = document.getElementById('hour'), hourOut = document.getElementById('hour-v');
-  const fixBtn = document.getElementById('fix'), readout = document.getElementById('readout'), mini = document.getElementById('mini'), guessBox = document.getElementById('guess');
+  // ---------------- the internship: the error before and after the correction ----------------
+  const D = window.DGM, fixBtn = document.getElementById('fix'), errOut = document.getElementById('err'), mini = document.getElementById('mini');
+  const mean = (key) => D.models.reduce((x, m) => x + m[key], 0) / D.models.length;
   function renderInstrument() {
-    const M = D.models;
-    document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === F.view)));
-    document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.for !== F.view; });
-    guessBox.hidden = F.guess !== null; fixBtn.hidden = F.guess === null;
-    fixBtn.textContent = F.fixed ? t('c3.unfix') : t('c3.fix');
-    fixBtn.setAttribute('aria-pressed', String(F.fixed));
-    const hh = String(D.hours[F.hour]).padStart(2, '0') + ' h';
-    hourOut.textContent = hh;
-    const en = root.lang === 'en';
-    if (F.view === 'error') {
-      const byRaw = [...M].sort((a, b) => a.raw - b.raw);
-      if (!F.fixed) {
-        readout.textContent = en
-          ? `Average error before correction: from ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) to ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`
-          : `Erreur moyenne avant correction : de ${nf(byRaw[0].raw)} °C (${byRaw[0].name}) à ${nf(byRaw.at(-1).raw)} °C (${byRaw.at(-1).name}).`;
-      } else if (F.said) {
-        const g = M.map((m) => m.gain), avg = Math.round(g.reduce((x, y) => x + y, 0) / g.length);
-        readout.textContent = `${t(F.said)}${root.lang === 'en' ? '' : '\u202f'}: ` + t('g.res').replace('{avg}', avg).replace('{min}', Math.round(Math.min(...g))).replace('{max}', Math.round(Math.max(...g)));
-      } else {
-        const a = M.find((m) => m.id === 'aifs'), gains = M.map((m) => m.gain);
-        readout.textContent = en
-          ? `After correction: AIFS goes from ${nf(a.raw)} to ${nf(a.fixed)} °C. Every model gets better, by ${nf(Math.min(...gains), 0)} to ${nf(Math.max(...gains), 0)} %.`
-          : `Après correction : AIFS passe de ${nf(a.raw)} à ${nf(a.fixed)} °C. Tous les modèles s’améliorent, de ${nf(Math.min(...gains), 0)} à ${nf(Math.max(...gains), 0)} %.`;
-      }
-    } else {
-      const big = M.filter((m) => Math.abs(m.bias[F.hour]) >= 1.5).sort((a, b) => Math.abs(b.bias[F.hour]) - Math.abs(a.bias[F.hour]));
-      const list = big.map((m) => `${m.name} ${nf(m.bias[F.hour], 1, true)} °C`).join(', ');
-      const rest = M.length - big.length;
-      readout.textContent = en
-        ? `At ${hh}: ${list || 'no model is off by more than 1.5 °C'}${big.length ? `; the other ${rest} stay within 1.5 °C.` : '.'}`
-        : `À ${hh}\u202f: ${list || 'aucun modèle ne se trompe de plus de 1,5 °C'}${big.length ? `\u202f; les ${rest} autres restent à moins de 1,5 °C.` : '.'}`;
-    }
-    const vals = M.map((m) => (F.view === 'error' ? (F.fixed ? m.fixed : m.raw) : m.bias[F.hour]));
-    const top = F.view === 'error' ? Math.max(...M.map((m) => m.raw)) : Math.max(...M.map((m) => Math.max(...m.bias.map(Math.abs))));
-    mini.className = 'mini ' + (F.view === 'error' ? 'mini-err' : 'mini-bias');
-    mini.innerHTML = M.map((m, i) => {
-      const v = vals[i], cls = F.view === 'error' ? (F.fixed ? 'cold' : 'warm') : v >= 0 ? 'warm' : 'blue';
-      const txt = Math.abs(v) < 0.05 ? nf(0, F.view === 'error' ? 2 : 1) : nf(v, F.view === 'error' ? 2 : 1, F.view !== 'error');
-      return `<li><span class="mn">${m.name}</span><span class="mb"><i class="${cls}${v < 0 ? ' neg' : ''}" style="--v:${(Math.abs(v) / top).toFixed(3)}"></i></span><span class="mv num">${txt} °C</span></li>`;
-    }).join('');
+    fixBtn.textContent = t(F.fixed ? 'c3.unfix' : 'c3.fix'); fixBtn.setAttribute('aria-pressed', String(F.fixed));
+    errOut.textContent = `${nf(mean(F.fixed ? 'fixed' : 'raw'), 1)} °C`; errOut.classList.toggle('cold', F.fixed);
+    const top = Math.max(...D.models.map((m) => m.raw));
+    mini.innerHTML = D.models.map((m) => { const v = F.fixed ? m.fixed : m.raw;
+      return `<li><span class="mn">${m.name}</span><span class="mb"><i class="${F.fixed ? 'cold' : 'warm'}" style="--v:${(v / top).toFixed(3)}"></i></span><span class="mv num">${nf(v, 1)} °C</span></li>`; }).join('');
   }
-  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { F.view = b.dataset.view; renderInstrument(); }));
-  fixBtn.addEventListener('click', () => { F.fixed = !F.fixed; F.said = null; renderInstrument(); });
-  // guess first: the closest choice to the average gain is right
-  guessBox.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
-    const g = +b.dataset.g;
-    if (g) {
-      const gains = D.models.map((m) => m.gain), avg = gains.reduce((x, y) => x + y, 0) / gains.length;
-      const best = [5, 25, 70].reduce((a, c) => (Math.abs(c - avg) < Math.abs(a - avg) ? c : a));
-      F.said = g === best ? 'g.ok' : 'g.no'; F.fixed = true;
-    }
-    F.guess = g; renderInstrument(); fixBtn.focus({ preventScroll: true });
-  }));
-  hourInput.addEventListener('input', () => { F.hour = +hourInput.value; renderInstrument(); });
+  fixBtn.addEventListener('click', () => { F.fixed = !F.fixed; renderInstrument(); });
 
-  // ---------------- questions that reveal a detail ----------------
-  const peeks = [...document.querySelectorAll('.peek')];
-  peeks.forEach((b) => b.addEventListener('click', () => {
-    const open = b.getAttribute('aria-expanded') !== 'true';
-    peeks.forEach((o) => { o.setAttribute('aria-expanded', 'false'); document.getElementById(o.getAttribute('aria-controls')).hidden = true; });
-    if (open) { b.setAttribute('aria-expanded', 'true'); const pk = document.getElementById(b.getAttribute('aria-controls')); pk.hidden = false; pk.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }
+  // ---------------- the shortest round trip, played on the 3D map ----------------
+  const CITIES = [['Casablanca', -7.5898, 33.5731], ['Tanger', -5.834, 35.7595, 'Tangier'], ['Fès', -5.0003, 34.0331], ['Oujda', -1.9076, 34.6814], ['Errachidia', -4.4266, 31.9314], ['Marrakech', -7.9811, 31.6295], ['Agadir', -9.5981, 30.4278]];
+  const rad = (x) => x * Math.PI / 180;
+  const km = ([, o1, a1], [, o2, a2]) => 12742 * Math.asin(Math.sqrt(Math.sin(rad(a2 - a1) / 2) ** 2 + Math.cos(rad(a1)) * Math.cos(rad(a2)) * Math.sin(rad(o2 - o1) / 2) ** 2));
+  const tripKm = (o) => o.reduce((x, c, i) => (i ? x + km(CITIES[o[i - 1]], CITIES[c]) : 0), 0);
+  const BEST = (() => { // every order is tried: 6! = 720, each trip counted in both directions
+    let best = null, len = Infinity;
+    (function next(o, left) { if (!left.length) { const l = tripKm([...o, 0]); if (l < len - 1e-9) { len = l; best = [...o, 0]; } return; } left.forEach((c) => next([...o, c], left.filter((x) => x !== c))); })([0], CITIES.map((_, i) => i).slice(1));
+    return { order: best, len };
+  })();
+  const game = document.getElementById('game'), pinsBox = document.getElementById('pins'), gMsg = document.getElementById('game-msg');
+  const gSolve = document.getElementById('g-solve'), gReset = document.getElementById('g-reset'), kmYou = document.getElementById('km-you'), kmBest = document.getElementById('km-best');
+  let trip = [0], end = ''; // end: '' while playing, then 'win', 'lose' or 'shown'
+  const cityName = (c) => (root.lang === 'en' && c[3]) || c[0];
+  const pins = CITIES.map((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'town' + (i ? '' : ' home'); b.innerHTML = '<i></i><span></span>';
+    b.addEventListener('click', () => visit(i)); pinsBox.appendChild(b);
+    F.pins.push({ el: b, lon: c[1], lat: c[2], on: () => cur === 2 && !F.simple }); return b;
+  });
+  const roundKm = (x) => `${Math.round(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR')} km`;
+  function renderGame() {
+    pins.forEach((b, i) => { b.lastChild.textContent = cityName(CITIES[i]); const n = trip.indexOf(i); b.classList.toggle('seen', n >= 0); b.firstChild.textContent = i && n > 0 ? n : ''; b.disabled = !!end || (n >= 0); });
+    kmYou.textContent = roundKm(tripKm(trip)); kmBest.textContent = roundKm(BEST.len);
+    document.getElementById('km-bestbox').hidden = !end; gSolve.hidden = !!end; gReset.hidden = !end && trip.length < 2;
+    gMsg.textContent = end ? t('g.' + end).replace('{d}', Math.round(tripKm(trip) - BEST.len).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR')) : '';
+    F.trip = { v: F.trip.v + 1, you: trip.slice(), best: end && end !== 'win' ? BEST.order : null, cities: CITIES };
     markAll();
-  }));
-  const qs = [...document.querySelectorAll('.q')], allBtn = document.getElementById('reveal-all');
-  function reveal(b) {
-    if (b.getAttribute('aria-expanded') === 'true') return;
-    b.setAttribute('aria-expanded', 'true');
-    const el = b.querySelector('.q-n'), n = +b.dataset.n;
-    if (!still) { const t0 = performance.now(), run = (now) => { const x = Math.min(1, (now - t0) / 800); el.textContent = Math.round(n * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); }
-    allBtn.hidden = qs.every((q) => q.getAttribute('aria-expanded') === 'true');
   }
-  qs.forEach((b) => b.addEventListener('click', () => reveal(b)));
-  allBtn.addEventListener('click', () => { qs.forEach(reveal); });
+  function visit(i) {
+    if (end || trip.includes(i)) return;
+    trip.push(i);
+    if (trip.length === CITIES.length) { trip.push(0); end = tripKm(trip) - BEST.len < 1 ? 'win' : 'lose'; }
+    renderGame();
+  }
+  gSolve.addEventListener('click', () => { end = 'shown'; if (trip.length < CITIES.length) trip = [0]; renderGame(); gReset.focus({ preventScroll: true }); });
+  gReset.addEventListener('click', () => { trip = [0]; end = ''; renderGame(); });
+
+  // ---------------- pictures drawn from the numbers ----------------
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, at, up) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (up) up.appendChild(e); return e; };
+  // Fès: one dot for each of the 386 students
+  const COLS = 43, crowd = svgEl('svg', { viewBox: `0 0 ${COLS * 10} 90` }, document.getElementById('crowd'));
+  const heads = Array.from({ length: 386 }, (_, i) => svgEl('circle', { cx: (i % COLS) * 10 + 5, cy: Math.floor(i / COLS) * 10 + 5, r: 3 }, crowd));
+  heads[0].classList.add('me'); heads[0].setAttribute('r', 4.6);
+  // club: one ring per number, one dot per person, event, team or interview
+  const orbit = svgEl('svg', { viewBox: '-150 -150 300 300' }, document.getElementById('orbit')), rings = [];
+  [[8, 46, 8], [10, 78, 6], [40, 108, 4.4], [57, 138, 3.6]].forEach(([n, r, s], k) => {
+    svgEl('circle', { r, class: 'track' }, orbit);
+    const g = svgEl('g', { class: `ring r${k}` }, orbit); rings.push(g);
+    for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI - Math.PI / 2; svgEl('circle', { cx: (r * Math.cos(a)).toFixed(2), cy: (r * Math.sin(a)).toFixed(2), r: s, class: k === 0 && i === 0 ? 'me' : '' }, g); }
+  });
+  svgEl('text', { y: 6, 'text-anchor': 'middle' }, orbit).textContent = 'HITC';
+  const keyRows = [...document.querySelectorAll('#keys li')];
+  const pick = (k) => { orbit.classList.toggle('picked', k >= 0); rings.forEach((g, i) => g.classList.toggle('hot', i === k)); keyRows.forEach((l, i) => l.classList.toggle('hot', i === k)); };
+  keyRows.forEach((l, k) => { l.addEventListener('pointerenter', () => pick(k)); l.addEventListener('pointerleave', () => pick(-1)); l.addEventListener('click', () => pick(k)); });
+  rings.forEach((g, k) => { g.addEventListener('pointerenter', () => pick(k)); g.addEventListener('pointerleave', () => pick(-1)); });
+
+  // projects: one picture at a time, chosen from the small ones
+  const tabs = [...document.querySelectorAll('.tab')], worksEl = [...document.querySelectorAll('.work')];
+  tabs.forEach((b, n) => b.addEventListener('click', () => {
+    tabs.forEach((o, i) => o.setAttribute('aria-pressed', String(i === n))); worksEl.forEach((w, i) => w.classList.toggle('on', i === n)); markAll();
+  }));
 
   // ---------------- the tour ----------------
   const chapters = [...document.querySelectorAll('.chapter')], N = chapters.length;
@@ -112,60 +109,108 @@
   let cur = 0, anim = 0;
 
   function renderDeck() {
-    stepLinks.forEach((a, n) => (n === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
-    prevBtn.disabled = cur === 0; nextBtn.querySelector('span').textContent = t(cur === N - 1 ? 'restart' : 'next');
-    pos.textContent = t('pos').replace('{n}', cur + 1).replace('{total}', N).replace('{name}', stepLinks[cur].textContent);
-    bar.style.transform = `scaleX(${cur / (N - 1)})`;
+    stepLinks.forEach((a, n) => { n === cur ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.classList.toggle('past', n < cur); });
+    prevBtn.disabled = cur === 0; nextBtn.querySelector('span').textContent = t(cur === N - 1 ? 'restart' : 'next'); routeW = 0; // the label changes the room left for the route
+    const name = stepLinks[cur].textContent.trim();
+    pos.textContent = t('pos').replace('{n}', cur + 1).replace('{total}', N).replace('{name}', name);
+    plane.setAttribute('aria-valuenow', cur + 1); plane.setAttribute('aria-valuetext', name);
+    setPlane(F.simple ? cur : F.k);
   }
+
+  // the plane on the route: it shows where the visitor is, and dragging it flies the camera
+  const route = document.getElementById('route'), plane = document.getElementById('plane'), tip = document.getElementById('tip');
+  let routeW = 0, planeK = 0, drag = null;
+  function setPlane(k) {
+    if (!routeW) routeW = route.clientWidth;
+    if (Math.abs(k - planeK) > 0.002) plane.classList.toggle('back', k < planeK);
+    planeK = k;
+    plane.style.transform = `translate(${(k + 0.5) / N * routeW}px, 0)`; bar.style.transform = `scaleX(${k / (N - 1)})`;
+  }
+  const kAt = (x) => { const r = route.getBoundingClientRect(); return Math.max(0, Math.min(N - 1, (x - r.left) / r.width * N - 0.5)); };
+  plane.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); plane.focus({ preventScroll: true }); plane.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); drag = { x: e.clientX, moved: false }; root.classList.add('flying'); });
+  plane.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    F.k = kAt(e.clientX); setPlane(F.k); tipDone();
+    const n = Math.round(F.k); if (n !== cur) show(n, 0);
+  });
+  const drop = () => { if (!drag) return; drag = null; root.classList.remove('flying'); go(cur); };
+  plane.addEventListener('pointerup', drop); plane.addEventListener('pointercancel', drop);
+
+  // one hint at a time: first where to click, on the map or beside the mouse; then, once, that the plane can be dragged
+  const fly = document.getElementById('fly'), NEXT = { 0: CITIES[2], 1: CITIES[0] }, touchy = matchMedia('(pointer: coarse)').matches;
+  let moves = 0, tipTimer = 0;
+  const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini';
+  F.pins.push({ el: fly, label: true, lon: CITIES[2][1], lat: CITIES[2][2], on: () => cur === 0 && !F.simple && !fly.follow });
+  function renderFly() { const c = NEXT[cur]; if (c) fly.textContent = t(touchy ? 'fly.touch' : 'fly.mouse').replace('{city}', cityName(c)); if (cur > 1 || (cur === 1 && !fly.follow)) fly.classList.remove('on'); }
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || F.simple || cur > 1 || drag) return;
+    fly.follow = !(e.target instanceof Element && e.target.closest(FREE));
+    fly.classList.toggle('follow', fly.follow); fly.classList.toggle('on', fly.follow);
+    if (fly.follow) { const w = fly.offsetWidth; fly.style.transform = `translate(${Math.min(innerWidth - w - 12, e.clientX + 18)}px, ${Math.min(innerHeight - 56, e.clientY + 18)}px)`; }
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { fly.follow = false; fly.classList.remove('follow', 'on'); });
+  const tipDone = () => { clearTimeout(tipTimer); tip.classList.remove('on'); moves = 99; };
 
   // where the scene should be centred: the screen area the text leaves free
   function computeFrame() {
     const w = innerWidth, h = innerHeight, c = chapters[cur];
     const nav = document.querySelector('.nav').getBoundingClientRect().bottom;
-    const r = (c.querySelector('.stack') || c.querySelector('.panel')).getBoundingClientRect();
+    const r = c.querySelector('.panel').getBoundingClientRect();
     const wide = w / h >= 1.05, hero = c.matches('.intro, .outro');
     let x0 = 0, x1 = w, y0 = nav, y1 = deck.getBoundingClientRect().top - 8;
     if (wide && hero) x0 = w * 0.45;
     else if (wide) x0 = Math.min(w * 0.7, r.right + 16);
     else y1 = Math.max(y0 + 120, r.top - 8);
     const fit = Math.min((x1 - x0) / 1.6, y1 - y0);
+    if (cur === 2) { // the game: the seven cities and their names must all fit
+      const dH = Math.min((y1 - y0) * 1.15, (x1 - x0 - 72) / 0.95); // from Agadir to Oujda the map takes 0.95 dH
+      F.frame = { cx: (x0 + x1) / 2 + 0.065 * dH, cy: (y0 + y1) / 2, dH }; return;
+    }
     F.frame = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, dH: Math.min(h * 1.05, fit * (wide ? 1.35 : 1.6)) };
   }
 
   function tween(a, b) {
     cancelAnimationFrame(anim);
-    if (still || a === b) { F.k = b; return 0; }
+    if (still || a === b) { F.k = b; setPlane(b); return 0; }
     const d = Math.min(3200, 1300 + 450 * Math.abs(b - a)), t0 = performance.now();
     const run = (now) => {
       const x = Math.min(1, (now - t0) / d), e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      F.k = a + (b - a) * e;
+      F.k = a + (b - a) * e; setPlane(F.k);
       if (x < 1) anim = requestAnimationFrame(run);
     };
     anim = requestAnimationFrame(run);
     return d;
   }
 
-  function go(i, opt = {}) {
-    i = Math.max(0, Math.min(N - 1, i));
-    if (i > 0) root.classList.add('moved');
-    cur = i;
-    if (F.simple) { chapters[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); renderDeck(); return; }
-    const d = opt.instant ? (cancelAnimationFrame(anim), F.k = i, 0) : tween(F.k, i);
+  function show(i, d) {
+    cur = i; if (i > 0) root.classList.add('moved');
     chapters.forEach((c, n) => {
       const on = n === i;
       c.style.setProperty('--in-delay', `${Math.round(d * 0.5)}ms`);
+      if (on && !c.classList.contains('on')) c.querySelectorAll('.scroll').forEach((p) => { p.scrollTop = 0; });
       c.classList.toggle('on', on); c.inert = !on;
-      if (on) c.querySelectorAll('.scroll, .panel-hero').forEach((p) => { p.scrollTop = 0; });
     });
-    computeFrame(); renderDeck(); markAll();
-    if (i === 1 && !go.counted && !still) { go.counted = true; setTimeout(countdown, Math.round(d * 0.5) + 300); }
+    computeFrame(); renderDeck(); renderFly(); markAll();
+    if (i === 1 && !show.counted && !still) { show.counted = true; setTimeout(countdown, Math.round(d * 0.5) + 300); }
     history.replaceState(null, '', i ? `#c${i}` : location.pathname + location.search);
+  }
+  function go(i, opt = {}) {
+    i = Math.max(0, Math.min(N - 1, i));
+    if (F.simple) { cur = i; chapters[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); renderDeck(); return; }
+    if (i !== cur && !opt.instant && ++moves === 3) { tip.classList.add('on'); tipTimer = setTimeout(tipDone, 9000); }
+    const d = opt.instant ? (cancelAnimationFrame(anim), F.k = i, 0) : tween(F.k, i);
+    show(i, d);
     if (opt.focus) chapters[i].querySelector('h1, h2')?.focus({ preventScroll: true });
   }
+  // the orange dot starts last of 386 and runs to the first place
   function countdown() {
     const el = document.querySelector('[data-i18n="c1.rank"]'), of = root.lang === 'en' ? ' of 386' : ' sur 386', t0 = performance.now();
-    const run = (now) => { const x = Math.min(1, (now - t0) / 1600), n = Math.max(1, Math.round(386 - 385 * (1 - Math.pow(1 - x, 3))));
-      if (x < 1) { el.textContent = n + of; requestAnimationFrame(run); } else el.innerHTML = t('c1.rank'); };
+    let at = heads[0];
+    const light = (n) => { at.classList.remove('me'); at.setAttribute('r', 3); at = heads[n - 1]; at.classList.add('me'); at.setAttribute('r', 4.6); };
+    const run = (now) => { const x = Math.max(0, Math.min(1, (now - t0) / 2200)), n = Math.max(1, Math.round(386 - 385 * (1 - Math.pow(1 - x, 3)))); light(n);
+      if (n > 1) { el.textContent = n + of; requestAnimationFrame(run); } else el.innerHTML = t('c1.rank'); };
     requestAnimationFrame(run);
   }
   prevBtn.addEventListener('click', () => go(cur - 1));
@@ -177,10 +222,12 @@
     go(+m[1], { focus: !a.closest('.deck') });
   }));
 
+  const nearPin = (e) => pins.some((b) => { const r = b.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 60; });
   // a click or tap anywhere that is not a control moves the tour on (selecting text does not)
   addEventListener('click', (e) => {
     if (F.simple || e.button !== 0 || e.defaultPrevented) return;
-    if (e.target.closest('a, button, input, label, select, textarea, summary, [contenteditable], .nav, .deck, .loader, .instrument, .pk, .quiz')) return;
+    if (e.target.closest(FREE)) return;
+    if (cur === 2 && !end && (trip.length > 1 || nearPin(e))) return; // a tap that just misses a city is not a "next"
     if (String(getSelection() || '').length) return;
     go(cur === N - 1 ? 0 : cur + 1);
   });
@@ -203,20 +250,26 @@
     if (to === null) return;
     e.preventDefault(); go(to);
   });
-  let acc = 0, lock = 0, accT = 0;
+  // One wheel or trackpad gesture does one thing. A gesture is a run of events less than 250 ms apart (trackpads keep
+  // sending them for a while). If the card on screen has text left, the gesture scrolls it and never changes the step,
+  // even after its end, and even when the pointer is over the map.
+  let gest = { t: -1e9, acc: 0, used: false };
   addEventListener('wheel', (e) => {
-    if (F.simple || e.ctrlKey) return;
-    const dir = Math.sign(e.deltaY); if (!dir || canScroll(e.target, dir)) return;
-    const now = performance.now();
-    if (now < lock) { lock = Math.max(lock, now + 300); return; }
-    if (now - accT > 250) acc = 0; accT = now; acc += e.deltaY;
-    if (Math.abs(acc) > 40) { go(cur + Math.sign(acc)); acc = 0; lock = now + 900; }
+    if (F.simple || e.ctrlKey || !e.deltaY) return;
+    const now = e.timeStamp, dir = Math.sign(e.deltaY), px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+    if (now - gest.t > (gest.used ? 250 : 400)) gest = { t: now, acc: 0, used: false, card: false };
+    gest.t = now;
+    const sc = chapters[cur].querySelector('.scroll'), inside = canScroll(e.target, dir);
+    if (inside || (!gest.used || gest.card) && canScroll(sc, dir)) { gest.used = gest.card = true; if (!inside) sc.scrollTop += px; return; }
+    if (gest.used) return;
+    gest.acc += px;
+    if (Math.abs(gest.acc) > 40) { gest.used = true; go(cur + Math.sign(gest.acc)); }
   }, { passive: true });
   let touch = null;
   addEventListener('touchstart', (e) => {
     if (F.simple || e.touches.length > 1) { touch = null; return; }
     const p = e.touches[0];
-    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('input') };
+    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('.deck, .nav') };
   }, { passive: true });
   addEventListener('touchend', (e) => {
     if (!touch || touch.ctl) return;
@@ -227,7 +280,7 @@
     else if (Math.abs(dx) > 60) go(cur + Math.sign(dx));
   }, { passive: true });
   // a card's text scrolls in its own area; when there is more below, a fade and a "More" button under it
-  document.querySelectorAll('.chapter > .panel, .stack').forEach((p) => {
+  document.querySelectorAll('.chapter > .panel').forEach((p) => {
     const sc = document.createElement('div'); sc.className = 'scroll';
     while (p.firstChild) sc.appendChild(p.firstChild);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'more-btn';
@@ -238,7 +291,10 @@
   const markMore = (sc) => { const m = !F.simple && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4; sc.classList.toggle('more', m); sc.parentElement.classList.toggle('has-more', m); };
   const markAll = () => document.querySelectorAll('.scroll').forEach(markMore);
   document.addEventListener('scroll', (e) => { if (e.target instanceof Element && e.target.matches('.scroll')) markMore(e.target); }, { capture: true, passive: true });
-  addEventListener('resize', () => { if (!F.simple) computeFrame(); markAll(); });
+  addEventListener('resize', () => { routeW = 0; setPlane(F.simple ? cur : F.k); if (!F.simple) computeFrame(); markAll(); });
+  // "Read more": the text opens under the picture
+  const reads = [...document.querySelectorAll('details.read')];
+  reads.forEach((d) => d.addEventListener('toggle', () => { if (F.simple) return; computeFrame(); markAll(); if (d.open) d.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }));
 
   // ---------------- simple version, pause ----------------
   const simpleBtn = document.getElementById('simple'), pauseBtn = document.getElementById('pause');
@@ -249,6 +305,7 @@
   function setSimple(on, keep = true) {
     F.simple = on;
     root.classList.toggle('simple', on); root.classList.toggle('tour', !on);
+    reads.forEach((d) => { d.open = on; });
     if (on) { cancelAnimationFrame(anim); chapters.forEach((c) => { c.inert = false; }); requestAnimationFrame(() => chapters[cur].scrollIntoView()); }
     else { scrollTo(0, 0); go(cur, { instant: true }); }
     if (keep) { try { localStorage.setItem('simple', on ? '1' : ''); } catch (e) {} }
@@ -260,7 +317,7 @@
     const done = () => { copyBtn.textContent = t('copied'); setTimeout(() => { copyBtn.textContent = t('c6.copy'); }, 2000); };
     if (navigator.clipboard) navigator.clipboard.writeText('hamzaidrissimeliani@gmail.com').then(done, () => {}); 
   });
-  pauseBtn.addEventListener('click', () => { F.paused = !F.paused; renderTools(); });
+  pauseBtn.addEventListener('click', () => { F.paused = !F.paused; root.classList.toggle('paused', F.paused); renderTools(); });
   addEventListener('worldfail', () => setSimple(true, false));
   // in the simple version the page scrolls: keep track of the chapter in view
   addEventListener('scroll', () => {
@@ -281,20 +338,22 @@
   let initial = new URLSearchParams(location.search).get('lang');
   if (initial !== 'fr' && initial !== 'en') { initial = null; try { initial = localStorage.getItem('lang-choice'); } catch (e) {} }
   if (initial !== 'fr' && initial !== 'en') initial = systemLang();
-  if (initial === 'en') setLang('en'); else { renderInstrument(); renderTools(); }
   const m = location.hash.match(/^#c(\d)$/);
   cur = m ? Math.min(N - 1, +m[1]) : 0;
-  if (root.classList.contains('simple')) { F.simple = true; renderTools(); renderDeck(); if (m) requestAnimationFrame(() => chapters[cur].scrollIntoView()); }
+  if (initial === 'en') setLang('en'); else { renderInstrument(); renderTools(); renderGame(); renderFly(); }
+  if (root.classList.contains('simple')) { F.simple = true; reads.forEach((d) => { d.open = true; }); renderTools(); renderDeck(); if (m) requestAnimationFrame(() => chapters[cur].scrollIntoView()); }
   else go(cur, { instant: true });
 
   // the hero rises once the map is ready (world.js fires 'worldready'; a timeout covers no-WebGL)
   const rise = () => {
     if (still || rise.done) return; rise.done = true;
     if (!F.simple) computeFrame();
-    document.querySelectorAll('.hero-title .line > span').forEach((s, i) =>
-      s.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: 1400, delay: 150 + i * 120, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
-    document.querySelectorAll('.intro .hero-lead, .hero-actions, .hint').forEach((s, i) =>
-      s.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: 700 + i * 120, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }));
+    // nothing may scroll while the name rises: the moving letters would bring up a scrollbar beside it
+    const ease = { easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' };
+    root.classList.add('rising');
+    const all = [...document.querySelectorAll('.hero-title .line > span')].map((s, i) => s.animate([{ transform: 'translateY(115%)' }, { transform: 'translateY(0)' }], { duration: 1400, delay: 150 + i * 120, ...ease }));
+    document.querySelectorAll('.intro .hero-lead, .hero-actions').forEach((s, i) => all.push(s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 700 + i * 120, ...ease })));
+    Promise.allSettled(all.map((a) => a.finished)).then(() => { root.classList.remove('rising'); markAll(); });
   };
   addEventListener('worldready', rise);
   setTimeout(rise, 4000);

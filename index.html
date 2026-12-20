@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261217g">
+<link rel="stylesheet" href="style.css?v=20261220a">
 <script>(function(r){var s='';try{s=localStorage.getItem('simple')}catch(e){}r.classList.add('js',s?'simple':'tour')})(document.documentElement);</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -26,6 +26,8 @@
 
 <canvas id="world" aria-hidden="true"></canvas>
 <div class="labels" id="labels" aria-hidden="true"></div>
+<div class="pins" id="pins" role="group" aria-label="Villes du jeu" data-i18n-label="g.cities"></div>
+<p class="fly" id="fly" aria-hidden="true"></p>
 
 <div class="loader" id="loader" role="status">
   <p data-i18n="load">Chargement de la carte du Maroc</p>
@@ -50,19 +52,24 @@
   <button type="button" class="deck-btn" id="prev" disabled>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span data-i18n="prev">Précédent</span></button>
   <div class="deck-mid">
-    <ol class="steps">
-      <li><a href="#c0" data-i18n="r0">Accueil</a></li>
-      <li><a href="#c1">Fès</a></li>
-      <li><a href="#c2">Casablanca</a></li>
-      <li><a href="#c3" data-i18n="r3">Stage</a></li>
-      <li><a href="#c4" data-i18n="r4">Projets</a></li>
-      <li><a href="#c5" data-i18n="r5">Club</a></li>
-      <li><a href="#c6" data-i18n="r6">Contact</a></li>
-    </ol>
     <p class="pos" id="pos" aria-live="polite"></p>
-    <span class="bar" aria-hidden="true"><span id="bar"></span></span>
+    <div class="route" id="route">
+      <span class="route-line" aria-hidden="true"><span id="bar"></span></span>
+      <ol class="steps">
+        <li><a href="#c0"><i class="dot" aria-hidden="true"></i><span class="st" data-i18n="r0">Accueil</span></a></li>
+        <li><a href="#c1"><i class="dot" aria-hidden="true"></i><span class="st">Fès</span></a></li>
+        <li><a href="#c2"><i class="dot" aria-hidden="true"></i><span class="st">Casablanca</span></a></li>
+        <li><a href="#c3"><i class="dot" aria-hidden="true"></i><span class="st" data-i18n="r3">Stage</span></a></li>
+        <li><a href="#c4"><i class="dot" aria-hidden="true"></i><span class="st" data-i18n="r4">Projets</span></a></li>
+        <li><a href="#c5"><i class="dot" aria-hidden="true"></i><span class="st" data-i18n="r5">Club</span></a></li>
+        <li><a href="#c6"><i class="dot" aria-hidden="true"></i><span class="st" data-i18n="r6">Contact</span></a></li>
+      </ol>
+      <div class="plane" id="plane" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" aria-label="Avion : glissez-le pour survoler le parcours" data-i18n-label="plane">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-.9-.9-1.6-2-1.6h-5L9.4 2.5H7.2l2.6 7.9H5.2L3.4 8H2l1 4-1 4h1.4l1.8-2.4h4.6l-2.6 7.9h2.2l5.6-7.9h5c1.1 0 2-.7 2-1.6z"/></svg>
+      </div>
+      <p class="tip" id="tip" aria-hidden="true" data-i18n="tip">Glissez l’avion !</p>
+    </div>
   </div>
-  <p class="coach" id="coach" aria-hidden="true"><span class="c-mouse" data-i18n="coach">Cliquez ici, ou n’importe où sur l’écran</span><span class="c-touch" data-i18n="coach2">Touchez ici, ou n’importe où sur l’écran</span></p>
   <button type="button" class="deck-btn deck-next" id="next"><span data-i18n="next">Suivant</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
 </nav>
 
@@ -70,118 +77,133 @@
   <section class="chapter intro" id="c0" data-chapter="0">
     <div class="panel panel-hero">
       <h1 class="hero-title"><span class="line"><span>Hamza</span></span> <span class="line"><span>Idrissi Meliani</span></span></h1>
-      <p class="hero-lead" data-i18n="h.lead">Élève ingénieur à l’EHTP, à Casablanca. J’utilise les mathématiques et les données pour aider à prendre de meilleures décisions : planifier, organiser, prévoir.</p>
-      <p class="teaser" data-i18n="h.q">Une question pour la route : quel est le point commun entre des prévisions météo et une librairie ? Réponse à la fin de la visite.</p>
+      <p class="hero-lead" data-i18n="h.lead">Élève ingénieur à l’EHTP, à Casablanca. J’utilise les mathématiques et les données pour aider à prendre de meilleures décisions.</p>
       <p class="hero-actions">
         <a class="btn" id="start" href="#c1" data-i18n="h.go">Commencer la visite</a>
         <a class="btn btn-ghost" href="#c4" data-i18n="h.projects">Voir mes projets</a>
         <a class="link" href="#c6" data-i18n="h.contact">Me contacter</a>
       </p>
-      <p class="hint" data-i18n="h.hint">Une visite en 7 étapes au-dessus du Maroc. Cliquez n’importe où sur l’écran pour avancer, ou utilisez les boutons en bas, les flèches ← → ou la molette.</p>
-      <p class="hint hint-touch" data-i18n="h.hint2">Touchez l’écran pour avancer, ou glissez vers le haut.</p>
     </div>
   </section>
 
   <section class="chapter" id="c1" data-chapter="1">
     <div class="panel">
       <p class="when num" data-i18n="c1.when">2020 à 2025</p>
-      <h2 data-i18n="c1.title">Fès : les bases scientifiques</h2>
-      <p data-i18n="c1.text">Un bac sciences physiques en 2023, puis deux ans d’études en mathématiques, informatique et physique (DEUST) à la Faculté des Sciences et Techniques de Fès.</p>
+      <h2 data-i18n="c1.title">Fès : les bases scientifiques</h2>
+      <div class="crowd" id="crowd" aria-hidden="true"></div>
       <p class="fact"><span class="fact-n num" data-i18n="c1.rank">1<sup>er</sup> sur 386</span> <span data-i18n="c1.fact">de la promotion DEUST</span></p>
+      <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="c1.text">Un bac sciences physiques en 2023, puis deux ans d’études en mathématiques, informatique et physique (DEUST) à la Faculté des Sciences et Techniques de Fès.</p></details>
     </div>
   </section>
 
   <section class="chapter" id="c2" data-chapter="2">
     <div class="panel">
       <p class="when num" data-i18n="c2.when">Depuis 2025</p>
-      <h2 data-i18n="c2.title">Casablanca : l’école d’ingénieurs</h2>
-      <p data-i18n="c2.text">Admis sur concours à l’École Hassania des Travaux Publics (EHTP). Ma filière, Mathematics and Systems Engineering (mathématiques et ingénierie des systèmes), apprend à décrire un problème réel avec des mathématiques pour trouver la meilleure solution.</p>
-      <p data-i18n="c2.text2">Au programme : optimisation (choisir la meilleure option parmi des milliers), probabilités, calcul sur ordinateur et apprentissage automatique.</p>
+      <h2 data-i18n="c2.title">Casablanca : l’école d’ingénieurs</h2>
+      <div class="game" id="game">
+        <p class="game-q" data-i18n="g.q">Trouvez le tour le plus court : choisissez les 6 autres villes sur la carte, dans l’ordre.</p>
+        <p class="game-km num" aria-live="polite"><span class="km"><b id="km-you">0 km</b> <span data-i18n="g.you">votre tour</span></span> <span class="km km-best" id="km-bestbox" hidden><b id="km-best"></b> <span data-i18n="g.best">le plus court</span></span></p>
+        <p class="game-msg" id="game-msg" aria-live="polite"></p>
+        <p class="game-act"><button type="button" class="btn btn-ghost" id="g-solve" data-i18n="g.solve">Montrer la solution</button> <button type="button" class="skip-btn" id="g-reset" data-i18n="g.reset" hidden>Recommencer</button></p>
+      </div>
+      <p class="short" data-i18n="c2.line">À l’EHTP, j’apprends à résoudre ce genre de problème avec des mathématiques.</p>
+      <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="c2.text">Admis sur concours à l’École Hassania des Travaux Publics (EHTP), filière Mathematics and Systems Engineering : décrire un problème réel avec des mathématiques, puis trouver la meilleure solution. Au programme : optimisation, probabilités, calcul sur ordinateur et apprentissage automatique.</p></details>
     </div>
   </section>
 
-  <section class="chapter chapter-long" id="c3" data-chapter="3">
-    <div class="stack">
-    <div class="panel panel-wide panel-top">
+  <section class="chapter" id="c3" data-chapter="3">
+    <div class="panel">
       <p class="when num" data-i18n="c3.when">Stage, juillet et août 2026</p>
-      <h2 data-i18n="c3.title">Rendre les prévisions météo plus justes</h2>
-      <p data-i18n="c3.text">À la Direction Générale de la Météorologie, j’ai comparé les prévisions de température de 8 modèles d’intelligence artificielle avec ce que 34 stations ont vraiment mesuré, puis j’ai corrigé leurs erreurs.</p>
-      <p class="links"><a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p>
-    </div>
-    <div class="panel panel-wide panel-inst instrument" id="instrument">
-        <div class="seg" role="group" aria-label="Vue" data-i18n-label="c3.seg">
-          <button type="button" data-view="error" aria-pressed="true" data-i18n="c3.v1">Erreur moyenne</button>
-          <button type="button" data-view="bias" aria-pressed="false" data-i18n="c3.v2">Selon l’heure</button>
-        </div>
-        <div class="view" data-for="error">
-          <p class="how" data-i18n="c3.how1">Chaque colonne lumineuse est un modèle : plus elle est haute, plus il se trompe. Le bouton compare l’erreur avant (orange) et après ma correction (turquoise).</p>
-          <div class="guess" id="guess">
-            <p class="how q-lead" data-i18n="c3.g">Devinez d’abord : de combien ma correction réduit-elle l’erreur ?</p>
-            <div class="choices"><button type="button" class="choice" data-g="5">≈ 5 %</button><button type="button" class="choice" data-g="25">≈ 25 %</button><button type="button" class="choice" data-g="70">≈ 70 %</button><button type="button" class="skip-btn" data-g="0" data-i18n="c3.skip">Passer</button></div>
-          </div>
-          <button type="button" class="btn" id="fix" aria-pressed="false" data-i18n="c3.fix">Corriger les erreurs</button>
-        </div>
-        <div class="view" data-for="bias" hidden>
-          <p class="how" data-i18n="c3.how2">Faites glisser l’heure. Orange, vers le haut : le modèle prévoit trop chaud. Bleu, vers le bas : trop froid.</p>
-          <label class="hour"><span data-i18n="c3.hour">Heure</span>
-            <input type="range" id="hour" min="0" max="3" step="1" value="0">
-            <output id="hour-v" class="num">00 h</output></label>
-        </div>
-        <p class="readout" id="readout" aria-live="polite"></p>
-        <ol class="mini" id="mini"></ol>
-    </div>
+      <h2 data-i18n="c3.title">Des prévisions météo plus justes</h2>
+      <p class="short" data-i18n="c3.line">Chaque colonne est l’erreur d’un modèle d’IA qui prévoit la température.</p>
+      <p class="fact"><span class="fact-n num" id="err"></span> <span data-i18n="c3.err">d’erreur moyenne</span></p>
+      <ol class="mini" id="mini"></ol>
+      <button type="button" class="btn" id="fix" aria-pressed="false" data-i18n="c3.fix">Corriger les erreurs</button>
+      <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="c3.text">À la Direction Générale de la Météorologie, j’ai comparé les prévisions de 8 modèles d’intelligence artificielle avec ce que 34 stations ont vraiment mesuré, puis j’ai corrigé leurs erreurs.</p>
+      <p class="links"><a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration/blob/main/reports/internship_report.pdf" data-i18n="c3.report">Lire le rapport</a> <a class="link" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="c3.code">Voir le code</a></p></details>
     </div>
   </section>
 
   <section class="chapter" id="c4" data-chapter="4">
-    <div class="panel panel-wide">
+    <div class="panel panel-wide gal" id="gal">
       <h2 data-i18n="c4.title">Mes projets</h2>
-      <p class="how" data-i18n="c4.how">Chaque titre ouvre le projet sur GitHub. Chaque question révèle un détail.</p>
-      <ul class="works">
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/optimisation-ehtp" data-i18n="w2">Algorithmes d’optimisation, écrits de zéro</a><p class="wd"><span data-i18n="w2d">Trouver la meilleure solution : le plus court chemin, le meilleur plan, le coût le plus bas. En Python, C et C++.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w2" data-i18n="w2q">Pourquoi de zéro ?</button></p><p class="pk" id="pk-w2" data-i18n="w2a" hidden>Pour comprendre chaque méthode de l’intérieur. Chacune est testée sur un exemple dont on connaît déjà la réponse.</p></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="w1">Correction de modèles météo par IA</a><p class="wd"><span data-i18n="w1d">Le travail du stage, en Python.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w1" data-i18n="w1q">Quel modèle se trompait le plus ?</button></p><p class="pk" id="pk-w1" data-i18n="w1a" hidden>AIFS : 5,30 °C d’erreur en moyenne au départ, 2,93 °C après ma correction.</p></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" data-i18n="w3">Logiciel de caisse et de stock de la librairie familiale</a><p class="wd"><span data-i18n="w3d">Un logiciel utilisé chaque jour, plus de 4 700 articles.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w3" data-i18n="w3q">Utilisé par qui ?</button></p><p class="pk" id="pk-w3" data-i18n="w3a" hidden>Par la librairie de ma famille, et aujourd’hui par d’autres librairies : il en est à sa version 13, en français et en arabe.</p></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/JeuDeMoulin" data-i18n="w4">Une IA qui joue au jeu de société du Moulin</a><p class="wd"><span data-i18n="w4d">Un jeu de plateau très ancien, joué contre l’ordinateur.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w4" data-i18n="w4q">Pourriez-vous la battre ?</button></p><p class="pk" id="pk-w4" data-i18n="w4a" hidden>Elle calcule 3 coups à l’avance avant de choisir le sien. Écrite en C avec Youssef Taqi ; on peut y jouer dans un terminal.</p></li>
-        <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" data-i18n="w5">Les achats de 3 900 clients</a><p class="wd"><span data-i18n="w5d">Analyse de données et tableaux de bord.</span> <button type="button" class="peek" aria-expanded="false" aria-controls="pk-w5" data-i18n="w5q">Qui dépense le plus ?</button></p><p class="pk" id="pk-w5" data-i18n="w5a" hidden>Les 18 à 31 ans. Et 79,9 % des clients sont des habitués, avec plus de 10 achats.</p></li>
-      </ul>
+      <div class="tabs" role="group" aria-label="Choisir un projet" data-i18n-label="c4.pick">
+          <button type="button" class="tab" aria-pressed="true" aria-controls="wk-0" data-w="0"><span class="tp"><svg class="art art-opt" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="lv" transform="translate(405 128) rotate(-17.3)"><ellipse rx="35.7" ry="19.5"/><ellipse rx="71.4" ry="39.1"/><ellipse rx="110.7" ry="60.5"/><ellipse rx="153.2" ry="83.8"/><ellipse rx="313.7" ry="171.6"/><ellipse rx="257.6" ry="140.9"/><ellipse rx="311.4" ry="170.4"/><ellipse rx="371.2" ry="203.1"/><ellipse rx="434.6" ry="237.7"/><ellipse rx="505.2" ry="276.3"/></g><path class="descent" pathLength="1" d="M101.4 199.3 L385.2 179.5 L382.0 133.4 L403.5 131.9 L403.3 128.4 L404.9 128.3 L404.9 128.0 L405.0 128.0 L405.0 128.0"/><circle class="pt" cx="101.4" cy="199.3" r="4"/><circle class="pt" cx="385.2" cy="179.5" r="4"/><circle class="pt" cx="382.0" cy="133.4" r="4"/><circle class="pt" cx="403.5" cy="131.9" r="4"/><circle class="pt" cx="403.3" cy="128.4" r="4"/><circle class="goal" cx="405" cy="128" r="9"/></svg></span><span class="tn" data-i18n="w2n">Optimisation</span></button>
+          <button type="button" class="tab" aria-pressed="false" aria-controls="wk-1" data-w="1"><span class="tp"><img src="img/caisse.webp" width="1366" height="800" alt="" loading="lazy"></span><span class="tn" data-i18n="w3n">Librairie</span></button>
+          <button type="button" class="tab" aria-pressed="false" aria-controls="wk-2" data-w="2"><span class="tp"><svg class="art art-mill" viewBox="0 0 640 260" aria-hidden="true"><g class="bd"><rect x="220" y="30" width="200" height="200"/><rect x="256" y="66" width="128" height="128"/><rect x="292" y="102" width="56" height="56"/><path d="M320 30V102M320 158V230M220 130H292M348 130H420"/></g><circle class="hole" cx="220" cy="30" r="3.5"/><circle class="hole" cx="220" cy="130" r="3.5"/><circle class="hole" cx="220" cy="230" r="3.5"/><circle class="hole" cx="320" cy="30" r="3.5"/><circle class="hole" cx="320" cy="230" r="3.5"/><circle class="hole" cx="420" cy="30" r="3.5"/><circle class="hole" cx="420" cy="130" r="3.5"/><circle class="hole" cx="420" cy="230" r="3.5"/><circle class="hole" cx="256" cy="66" r="3.5"/><circle class="hole" cx="256" cy="130" r="3.5"/><circle class="hole" cx="256" cy="194" r="3.5"/><circle class="hole" cx="320" cy="66" r="3.5"/><circle class="hole" cx="320" cy="194" r="3.5"/><circle class="hole" cx="384" cy="66" r="3.5"/><circle class="hole" cx="384" cy="130" r="3.5"/><circle class="hole" cx="384" cy="194" r="3.5"/><circle class="hole" cx="292" cy="102" r="3.5"/><circle class="hole" cx="292" cy="130" r="3.5"/><circle class="hole" cx="292" cy="158" r="3.5"/><circle class="hole" cx="320" cy="102" r="3.5"/><circle class="hole" cx="320" cy="158" r="3.5"/><circle class="hole" cx="348" cy="102" r="3.5"/><circle class="hole" cx="348" cy="130" r="3.5"/><circle class="hole" cx="348" cy="158" r="3.5"/><path class="mill" d="M220 30H420"/><circle class="pa" cx="220" cy="30" r="12"/><circle class="pa" cx="320" cy="30" r="12"/><circle class="pa" cx="420" cy="30" r="12"/><circle class="pa" cx="320" cy="66" r="12"/><circle class="pa" cx="348" cy="130" r="12"/><circle class="pa" cx="256" cy="194" r="12"/><circle class="pa" cx="420" cy="230" r="12"/><circle class="pb" cx="220" cy="130" r="12"/><circle class="pb" cx="384" cy="130" r="12"/><circle class="pb" cx="292" cy="102" r="12"/><circle class="pb" cx="320" cy="158" r="12"/><circle class="pb" cx="256" cy="66" r="12"/><circle class="pb" cx="220" cy="230" r="12"/></svg></span><span class="tn" data-i18n="w4n">Jeu</span></button>
+          <button type="button" class="tab" aria-pressed="false" aria-controls="wk-3" data-w="3"><span class="tp"><img src="img/dashboard.webp" width="1020" height="618" alt="" loading="lazy"></span><span class="tn" data-i18n="w5n">Clients</span></button>
+          <button type="button" class="tab" aria-pressed="false" aria-controls="wk-4" data-w="4"><span class="tp"><svg class="art art-wx" viewBox="0 0 640 260" aria-hidden="true"><rect class="raw" x="92" y="30" width="38" height="202"/><rect class="fx" x="92" y="121" width="38" height="111"/><rect class="raw" x="150" y="156" width="38" height="76"/><rect class="fx" x="150" y="170" width="38" height="62"/><rect class="raw" x="208" y="65" width="38" height="167"/><rect class="fx" x="208" y="123" width="38" height="109"/><rect class="raw" x="266" y="152" width="38" height="80"/><rect class="fx" x="266" y="167" width="38" height="65"/><rect class="raw" x="324" y="145" width="38" height="87"/><rect class="fx" x="324" y="158" width="38" height="74"/><rect class="raw" x="382" y="147" width="38" height="85"/><rect class="fx" x="382" y="164" width="38" height="68"/><rect class="raw" x="440" y="66" width="38" height="166"/><rect class="fx" x="440" y="103" width="38" height="129"/><rect class="raw" x="498" y="152" width="38" height="80"/><rect class="fx" x="498" y="164" width="38" height="68"/><path class="base" d="M70 232H570"/></svg></span><span class="tn" data-i18n="w1n">Météo</span></button>
+      </div>
+      <div class="works">
+        <article class="work on" id="wk-0">
+          <a class="pic" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/optimisation-ehtp" tabindex="-1" aria-hidden="true"><svg class="art art-opt" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="lv" transform="translate(405 128) rotate(-17.3)"><ellipse rx="35.7" ry="19.5"/><ellipse rx="71.4" ry="39.1"/><ellipse rx="110.7" ry="60.5"/><ellipse rx="153.2" ry="83.8"/><ellipse rx="313.7" ry="171.6"/><ellipse rx="257.6" ry="140.9"/><ellipse rx="311.4" ry="170.4"/><ellipse rx="371.2" ry="203.1"/><ellipse rx="434.6" ry="237.7"/><ellipse rx="505.2" ry="276.3"/></g><path class="descent" pathLength="1" d="M101.4 199.3 L385.2 179.5 L382.0 133.4 L403.5 131.9 L403.3 128.4 L404.9 128.3 L404.9 128.0 L405.0 128.0 L405.0 128.0"/><circle class="pt" cx="101.4" cy="199.3" r="4"/><circle class="pt" cx="385.2" cy="179.5" r="4"/><circle class="pt" cx="382.0" cy="133.4" r="4"/><circle class="pt" cx="403.5" cy="131.9" r="4"/><circle class="pt" cx="403.3" cy="128.4" r="4"/><circle class="goal" cx="405" cy="128" r="9"/></svg></a>
+          <h3><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/optimisation-ehtp" data-i18n="w2">Algorithmes d’optimisation</a></h3>
+          <p class="short" data-i18n="w2d">Descendre pas à pas vers la meilleure solution.</p>
+          <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="w2a">Le plus court chemin, le meilleur plan, le coût le plus bas : j’ai écrit chaque méthode moi-même, en Python, C et C++, et testé chacune sur un exemple dont la réponse est connue.</p></details>
+        </article>
+        <article class="work" id="wk-1">
+          <a class="pic" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" tabindex="-1" aria-hidden="true"><img src="img/caisse.webp" width="1366" height="800" alt="" loading="lazy"></a>
+          <h3><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/librairie-papeterie-idrissi" data-i18n="w3">Logiciel de caisse pour librairies</a></h3>
+          <p class="short" data-i18n="w3d">Utilisé chaque jour : plus de 4 700 articles.</p>
+          <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="w3a">Caisse, stock et listes scolaires, en français et en arabe. Écrit pour la librairie de ma famille, il sert aujourd’hui à d’autres librairies et en est à sa version 13.</p></details>
+        </article>
+        <article class="work" id="wk-2">
+          <a class="pic" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/JeuDeMoulin" tabindex="-1" aria-hidden="true"><svg class="art art-mill" viewBox="0 0 640 260" aria-hidden="true"><g class="bd"><rect x="220" y="30" width="200" height="200"/><rect x="256" y="66" width="128" height="128"/><rect x="292" y="102" width="56" height="56"/><path d="M320 30V102M320 158V230M220 130H292M348 130H420"/></g><circle class="hole" cx="220" cy="30" r="3.5"/><circle class="hole" cx="220" cy="130" r="3.5"/><circle class="hole" cx="220" cy="230" r="3.5"/><circle class="hole" cx="320" cy="30" r="3.5"/><circle class="hole" cx="320" cy="230" r="3.5"/><circle class="hole" cx="420" cy="30" r="3.5"/><circle class="hole" cx="420" cy="130" r="3.5"/><circle class="hole" cx="420" cy="230" r="3.5"/><circle class="hole" cx="256" cy="66" r="3.5"/><circle class="hole" cx="256" cy="130" r="3.5"/><circle class="hole" cx="256" cy="194" r="3.5"/><circle class="hole" cx="320" cy="66" r="3.5"/><circle class="hole" cx="320" cy="194" r="3.5"/><circle class="hole" cx="384" cy="66" r="3.5"/><circle class="hole" cx="384" cy="130" r="3.5"/><circle class="hole" cx="384" cy="194" r="3.5"/><circle class="hole" cx="292" cy="102" r="3.5"/><circle class="hole" cx="292" cy="130" r="3.5"/><circle class="hole" cx="292" cy="158" r="3.5"/><circle class="hole" cx="320" cy="102" r="3.5"/><circle class="hole" cx="320" cy="158" r="3.5"/><circle class="hole" cx="348" cy="102" r="3.5"/><circle class="hole" cx="348" cy="130" r="3.5"/><circle class="hole" cx="348" cy="158" r="3.5"/><path class="mill" d="M220 30H420"/><circle class="pa" cx="220" cy="30" r="12"/><circle class="pa" cx="320" cy="30" r="12"/><circle class="pa" cx="420" cy="30" r="12"/><circle class="pa" cx="320" cy="66" r="12"/><circle class="pa" cx="348" cy="130" r="12"/><circle class="pa" cx="256" cy="194" r="12"/><circle class="pa" cx="420" cy="230" r="12"/><circle class="pb" cx="220" cy="130" r="12"/><circle class="pb" cx="384" cy="130" r="12"/><circle class="pb" cx="292" cy="102" r="12"/><circle class="pb" cx="320" cy="158" r="12"/><circle class="pb" cx="256" cy="66" r="12"/><circle class="pb" cx="220" cy="230" r="12"/></svg></a>
+          <h3><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/JeuDeMoulin" data-i18n="w4">Une IA qui joue au Moulin</a></h3>
+          <p class="short" data-i18n="w4d">Elle prévoit 3 coups avant de jouer le sien.</p>
+          <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="w4a">Le Moulin est un très ancien jeu de plateau : aligner trois pions permet d’en prendre un à l’adversaire. Écrit en C avec Youssef Taqi ; on y joue dans un terminal.</p></details>
+        </article>
+        <article class="work" id="wk-3">
+          <a class="pic" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" tabindex="-1" aria-hidden="true"><img src="img/dashboard.webp" width="1020" height="618" alt="" loading="lazy"></a>
+          <h3><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/customer-shopping-behavior-analysis" data-i18n="w5">Les achats de 3 900 clients</a></h3>
+          <p class="short" data-i18n="w5d">Des données brutes à un tableau de bord.</p>
+          <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="w5a">Nettoyage en Python, questions posées en SQL, tableau de bord dans Power BI. Les 18 à 31 ans dépensent le plus, et 79,9 % des clients sont des habitués.</p></details>
+        </article>
+        <article class="work" id="wk-4">
+          <a class="pic" target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" tabindex="-1" aria-hidden="true"><svg class="art art-wx" viewBox="0 0 640 260" aria-hidden="true"><rect class="raw" x="92" y="30" width="38" height="202"/><rect class="fx" x="92" y="121" width="38" height="111"/><rect class="raw" x="150" y="156" width="38" height="76"/><rect class="fx" x="150" y="170" width="38" height="62"/><rect class="raw" x="208" y="65" width="38" height="167"/><rect class="fx" x="208" y="123" width="38" height="109"/><rect class="raw" x="266" y="152" width="38" height="80"/><rect class="fx" x="266" y="167" width="38" height="65"/><rect class="raw" x="324" y="145" width="38" height="87"/><rect class="fx" x="324" y="158" width="38" height="74"/><rect class="raw" x="382" y="147" width="38" height="85"/><rect class="fx" x="382" y="164" width="38" height="68"/><rect class="raw" x="440" y="66" width="38" height="166"/><rect class="fx" x="440" y="103" width="38" height="129"/><rect class="raw" x="498" y="152" width="38" height="80"/><rect class="fx" x="498" y="164" width="38" height="68"/><path class="base" d="M70 232H570"/></svg></a>
+          <h3><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM/ai-weather-model-calibration" data-i18n="w1">Correction de modèles météo</a></h3>
+          <p class="short" data-i18n="w1d">L’erreur avant, et après ma correction.</p>
+          <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="w1a">Le code de mon stage, en Python : comparer 8 modèles d’IA avec les mesures de 34 stations, puis apprendre à corriger leurs erreurs.</p></details>
+        </article>
+      </div>
     </div>
   </section>
 
   <section class="chapter" id="c5" data-chapter="5">
-    <div class="panel">
+    <div class="panel panel-wide">
       <p class="when num" data-i18n="c5.when">Depuis juillet 2026</p>
       <h2 data-i18n="c5.title">Président du Hassania IT Club</h2>
-      <p data-i18n="c5.text">Le club informatique de l’EHTP : ateliers, compétitions et événements pour les élèves.</p>
-      <p class="how" data-i18n="c5.how">Quatre chiffres sur le club : choisissez une question pour voir la réponse.</p>
-      <ul class="quiz">
-        <li><button type="button" class="q" aria-expanded="false" data-n="9"><span class="q-t" data-i18n="c5.q1">Combien de membres dans le bureau ?</span><span class="q-n num">9</span></button></li>
-        <li><button type="button" class="q" aria-expanded="false" data-n="57"><span class="q-t" data-i18n="c5.q2">Combien d’entretiens pour recruter ?</span><span class="q-n num">57</span></button></li>
-        <li><button type="button" class="q" aria-expanded="false" data-n="10"><span class="q-t" data-i18n="c5.q3">Combien d’événements au programme ?</span><span class="q-n num">10</span></button></li>
-        <li><button type="button" class="q" aria-expanded="false" data-n="40"><span class="q-t" data-i18n="c5.q4">Combien d’équipes à la compétition CODE IT 9.0 ?</span><span class="q-n num">40</span></button></li>
-      </ul>
-      <button type="button" class="skip-btn" id="reveal-all" data-i18n="c5.all">Tout révéler</button>
+      <div class="club">
+        <div class="orbit" id="orbit" aria-hidden="true"></div>
+        <ul class="keys" id="keys">
+          <li data-r="0"><b class="num">8</b> <span data-i18n="c5.q1">membres du bureau, dont moi en orange</span></li>
+          <li data-r="1"><b class="num">10</b> <span data-i18n="c5.q3">événements au programme</span></li>
+          <li data-r="2"><b class="num">40</b> <span data-i18n="c5.q4">équipes à la compétition CODE IT 9.0</span></li>
+          <li data-r="3"><b class="num">57</b> <span data-i18n="c5.q2">entretiens de recrutement</span></li>
+        </ul>
+      </div>
+      <details class="read"><summary data-i18n="read">En savoir plus</summary><p data-i18n="c5.text">Le club informatique de l’EHTP organise des ateliers, des compétitions et des événements pour les élèves. Je dirige l’équipe qui les prépare et je cherche les partenaires qui les rendent possibles.</p></details>
     </div>
   </section>
 
   <section class="chapter outro" id="c6" data-chapter="6">
     <div class="panel panel-hero">
-      <p class="answer" data-i18n="c6.a">Réponse à la question du début : des données et des mathématiques pour mieux décider, qu’il s’agisse de corriger une prévision ou de gérer 4 700 articles.</p>
       <h2 class="contact-title" data-i18n="c6.title">Travaillons ensemble</h2>
-      <p class="hero-lead" data-i18n="c6.text">Je cherche un stage de 2 mois pour l’été 2027 : optimisation, modélisation, recherche opérationnelle ou data science.</p>
+      <p class="hero-lead" data-i18n="c6.text">Je cherche un stage de 2 mois pour l’été 2027 : optimisation, modélisation, recherche opérationnelle ou data science.</p>
       <ul class="contact-links">
         <li><a href="mailto:hamzaidrissimeliani@gmail.com">hamzaidrissimeliani@gmail.com</a></li>
         <li><button type="button" class="tool copy" id="copy" data-i18n="c6.copy">Copier l’adresse</button></li>
         <li><a target="_blank" rel="noopener" href="https://www.linkedin.com/in/hamza-idrissi-meliani-04936038a/">LinkedIn</a></li>
         <li><a target="_blank" rel="noopener" href="https://github.com/HamzaIDM">GitHub</a></li>
       </ul>
-      <p class="credits" data-i18n="c6.credits">Relief : Terrarium (AWS Open Data, Mapzen). Frontières : Natural Earth. Données du stage : rapport DGM 2026.</p>
+      <p class="credits" data-i18n="c6.credits">Relief : Terrarium (AWS Open Data, Mapzen). Frontières : Natural Earth. Données du stage : rapport DGM 2026.</p>
     </div>
   </section>
 </main>
 
-<script src="data.js?v=20261217g" defer></script>
-<script src="i18n.js?v=20261217g" defer></script>
-<script src="main.js?v=20261217g" defer></script>
-<script type="module" src="world.js?v=20261217g"></script>
+<script src="data.js?v=20261220a" defer></script>
+<script src="i18n.js?v=20261220a" defer></script>
+<script src="main.js?v=20261220a" defer></script>
+<script type="module" src="world.js?v=20261220a"></script>
 </body>
 </html>

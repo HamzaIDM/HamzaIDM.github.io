@@ -2,11 +2,12 @@
 
 My portfolio, in French and English: **https://hamzaidm.github.io**
 
-A 7-step tour flies a camera over a 3D relief of Morocco, one step per click (Next / Back buttons, arrow keys, one wheel turn or one swipe), from Fès, where I studied first, to Casablanca and the EHTP. Above Casablanca, eight columns show the eight AI weather models from my internship at the national weather service (DGM): press "Correct the errors" to see each error after bias correction, or move through the day to see the bias by hour.
+A 7-step tour flies a camera over a 3D relief of Morocco, one step per click (Next / Back buttons, arrow keys, one wheel turn or one swipe), from Fès, where I studied first, to Casablanca and the EHTP. At Casablanca, the map turns into a small travelling-salesman game: pick six cities in order and compare your round trip with the shortest of the 360 possible ones. Each step shows a picture first; "Read more" opens the text.
 
 ## How it is built
 
 - Three.js (WebGL): the relief is a height map displaced in a vertex shader, with contour lines, coast and border drawn in the fragment shader; 4,200 wind particles follow a stream function.
+- The route at the bottom is a slider: drag the plane to fly the camera along the path.
 - The camera follows a Catmull-Rom path; each step eases the camera to its keyframe, and the scene is framed in the part of the screen the text leaves free (`camera.setViewOffset`).
 - A "Text version" button shows the same content as a normal scrolling page, without the 3D scene.
 - No framework, no build step: plain HTML, CSS and ES modules.

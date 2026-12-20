@@ -26,7 +26,7 @@ function token(name) {
   probe.fillRect(0, 0, 1, 1); const d = probe.getImageData(0, 0, 1, 1).data;
   return new THREE.Color(d[0] / 255, d[1] / 255, d[2] / 255);
 }
-const C = { paper: token('--color-paper'), paper3: token('--color-paper-3'), ink: token('--color-ink'), ink2: token('--color-ink-2'), muted: token('--color-muted'), warm: token('--color-accent'), cold: token('--color-cold'), blue: token('--color-blue'), level: token('--color-level') };
+const C = { paper: token('--color-paper'), paper3: token('--color-paper-3'), ink: token('--color-ink'), ink2: token('--color-ink-2'), muted: token('--color-muted'), warm: token('--color-accent'), cold: token('--color-cold'), level: token('--color-level') };
 
 // ---------------- data ----------------
 step(0.15);
@@ -187,7 +187,7 @@ function updateWind(dt, t, alpha) {
 
 // ---------------- the instrument: eight columns over Casablanca ----------------
 const inst = new THREE.Group(); inst.position.copy(CASA).add(new THREE.Vector3(0.05, 0.5, 0)); scene.add(inst);
-const SP = 0.16, KE = 0.11, KB = 0.06, n = D.models.length;
+const SP = 0.16, KE = 0.11, n = D.models.length;
 const plate = new THREE.Mesh(new THREE.PlaneGeometry(SP * n + 0.1, 0.42).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cold, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }));
 const plateEdge = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: C.cold, transparent: true, opacity: 0.5 }));
 inst.add(plate, plateEdge);
@@ -213,9 +213,51 @@ function place(el, pos, on) {
   v3.copy(pos).project(camera);
   const vis = on && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
   el.classList.toggle('on', vis);
-  if (vis) el.style.transform = `translate(${(v3.x * 0.5 + 0.5) * innerWidth}px, ${(-v3.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -110%)`;
+  el._x = vis ? (v3.x * 0.5 + 0.5) * innerWidth : null; el._y = (-v3.y * 0.5 + 0.5) * innerHeight;
+  if (vis) el.style.transform = `translate(${el._x}px, ${el._y}px) translate(-50%, -110%)`;
 }
-const fmt = (x, sign) => Math.abs(x) < 0.05 ? (0).toFixed(sign ? 1 : 2).replace('.', root.lang === 'en' ? '.' : ',') : (sign && x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: sign ? 1 : 2, maximumFractionDigits: sign ? 1 : 2 });
+// the names over the columns: each one moves up until it touches no other
+function spreadTags() {
+  const done = [];
+  cols.map((c) => c.tag).filter((e) => e._x !== null).sort((a, b) => b._y - a._y).forEach((e) => {
+    if (!e._w) { e._w = e.offsetWidth; e._h = e.offsetHeight; }
+    for (let n = 0; n < 8; n++) { const hit = done.find((d) => Math.abs(d._x - e._x) < (d._w + e._w) / 2 + 6 && Math.abs(d._y - e._y) < (d._h + e._h) / 2 + 2); if (!hit) break; e._y = hit._y - (hit._h + e._h) / 2 - 3; }
+    e.style.transform = `translate(${e._x}px, ${e._y}px) translate(-50%, -110%)`; done.push(e);
+  });
+}
+const fmt = (x) => x.toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// main.js registers elements to keep over a place on the map: the cities of the game, the first hint
+const nav = document.querySelector('.nav');
+function placePins() {
+  (F.pins || []).forEach((p) => {
+    const on = p.on(); if (!on) { if (p.was !== false) { if (!p.el.follow) p.el.classList.remove('on'); p.was = false; } return; }
+    p.pos = p.pos || world(p.lon, p.lat, 0.02);
+    v3.copy(p.pos).project(camera);
+    const vis = v3.z < 1 && Math.abs(v3.x) < 1 && Math.abs(v3.y) < 1;
+    p.el.classList.toggle('on', vis); p.was = true;
+    if (!vis) return;
+    let x = (v3.x * 0.5 + 0.5) * innerWidth, y = (-v3.y * 0.5 + 0.5) * innerHeight;
+    if (p.label) { // a text beside the place: above it, or below when the top bar is in the way, never off the screen
+      const w = p.el.offsetWidth / 2 + 8, h = p.el.offsetHeight / 2; x = Math.max(w, Math.min(innerWidth - w, x)); y += y - 2 * h - 24 < nav.offsetHeight ? h + 20 : -h - 20;
+    }
+    p.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  });
+}
+
+// the round trip of the game: one arc per leg, the visitor's in orange, the best one in teal
+const arcs = new THREE.Group(); scene.add(arcs);
+let tripV = -1;
+function drawTrip() {
+  const T = F.trip; if (!T || T.v === tripV) return; tripV = T.v;
+  arcs.children.slice().forEach((m) => { arcs.remove(m); m.geometry.dispose(); m.material.dispose(); });
+  const leg = (a, b, color, lift, r) => {
+    const A = world(T.cities[a][1], T.cities[a][2], 0.03), B = world(T.cities[b][1], T.cities[b][2], 0.03), M = A.clone().lerp(B, 0.5); M.y += 0.06 + A.distanceTo(B) * lift;
+    arcs.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 40, r, 6, false), new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false })));
+  };
+  if (T.best) T.best.forEach((c, i) => i && leg(T.best[i - 1], c, C.cold, 0.1, 0.022));
+  T.you.forEach((c, i) => i && leg(T.you[i - 1], c, C.warm, 0.22, 0.014));
+}
 
 // ---------------- the flight path ----------------
 const MID = FES.clone().lerp(CASA, 0.5);
@@ -223,7 +265,7 @@ const off = (p, x, y, z) => p.clone().add(new THREE.Vector3(x, y, z));
 const keys = [
   { p: new THREE.Vector3(0.9, 8.2, 7.4), l: new THREE.Vector3(-0.2, 0, -0.9) },
   { p: off(FES, 0.15, 1.7, 2.4), l: off(FES, -0.25, 0, -0.1) },
-  { p: off(CASA, 0.6, 1.5, 2.3), l: off(CASA, 0.15, 0.05, -0.15) },
+  { p: world(-5.6, 32.5).add(new THREE.Vector3(0, 5.2, 2.7)), l: world(-5.6, 32.5) }, // the whole north, seen from above, for the game
   { p: off(CASA, 0.05, 1.25, 2.05), l: off(CASA, 0.05, 0.86, 0) },
   { p: off(CASA, -1.4, 2.4, 2.4), l: off(CASA, 1.2, 0, -1.4) },
   { p: off(MID, 0.2, 3.2, 3.4), l: off(MID, -0.8, 0, -0.6) },
@@ -269,32 +311,35 @@ function frame(now) {
   U.density.value = 0.075 * (1 - 0.6 * smooth(4.5, 6, k));
 
   // wind: quieter while the instrument is on screen
-  const instVis = smooth(2.62, 3.0, k) * (1 - smooth(3.75, 4.25, k));
+  const instVis = smooth(2.62, 3.0, k) * (1 - smooth(3.15, 3.6, k));
+  const gameVis = smooth(1.6, 1.95, k) * (1 - smooth(2.1, 2.5, k));
   if (!still || time < 0.1) updateWind(still ? 0 : dt, time, 0.32 * (1 - 0.65 * instVis));
 
   // the road draws itself between Fès and Casablanca
-  roadGeo.setDrawRange(0, Math.floor(roadCount * smooth(1.15, 2.0, k) / 3) * 3);
+  roadGeo.setDrawRange(0, Math.floor(roadCount * smooth(1.15, 1.7, k) / 3) * 3);
+  road.material.opacity = 0.95 * (1 - gameVis); road.visible = gameVis < 0.98;
+  drawTrip(); arcs.visible = gameVis > 0.02; arcs.children.forEach((m) => { m.material.opacity = gameVis; });
   beacons.forEach((b, i) => { const s = 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(still || F.paused ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
 
   // columns
   inst.visible = instVis > 0.01; inst.scale.set(1, Math.max(0.001, instVis), 1);
   cols.forEach((c, i) => {
-    const target = F.view === 'error' ? (F.fixed ? c.m.fixed : c.m.raw) * KE : c.m.bias[F.hour] * KB;
-    c.h += (target - c.h) * (1 - Math.exp(-dt0 * (still ? 30 : 4.5)));
-    c.mesh.scale.y = Math.abs(c.h) < 0.002 ? 0.002 : c.h;
-    const col = F.view === 'error' ? (F.fixed ? C.cold : C.warm) : c.h > 0 ? C.warm : C.blue;
-    c.mesh.material.color.lerp(col, 0.12);
-    c.ghost.material.opacity += ((F.view === 'error' && F.fixed ? 0.6 : 0) - c.ghost.material.opacity) * 0.1;
-    const val = F.view === 'error' ? (F.fixed ? c.m.fixed : c.m.raw) : c.m.bias[F.hour];
-    const text = `${c.m.name}<b>${fmt(val, F.view === 'bias')} °C</b>`;
-    if (c.tag._t !== text) { c.tag.innerHTML = text; c.tag._t = text; }
-    v3.set(c.mesh.position.x, (Math.max(c.h, 0) + 0.05 + (i % 2) * 0.085) * instVis, c.mesh.position.z).applyMatrix4(inst.matrixWorld);
+    const val = F.fixed ? c.m.fixed : c.m.raw;
+    c.h += (val * KE - c.h) * (1 - Math.exp(-dt0 * (still ? 30 : 4.5)));
+    c.mesh.scale.y = Math.max(0.002, c.h);
+    c.mesh.material.color.lerp(F.fixed ? C.cold : C.warm, 0.12);
+    c.ghost.material.opacity += ((F.fixed ? 0.6 : 0) - c.ghost.material.opacity) * 0.1;
+    const text = `${c.m.name}<b>${fmt(val)} °C</b>`;
+    if (c.tag._t !== text) { c.tag.innerHTML = text; c.tag._t = text; c.tag._w = 0; }
+    v3.set(c.mesh.position.x, (c.h + 0.05) * instVis, c.mesh.position.z).applyMatrix4(inst.matrixWorld);
     place(c.tag, v3.clone(), instVis > 0.6);
   });
-  place(tagFes, off(FES, 0, 0.1, 0), k > 0.55 && k < 2.6);
-  place(tagCasa, off(CASA, 0, 0.1, 0), k > 0.55 && k < 2.6 || k > 4.4 && k < 5.6);
+  if (instVis > 0.6) spreadTags();
+  place(tagFes, off(FES, 0, 0.1, 0), k > 0.55 && k < 1.6);
+  place(tagCasa, off(CASA, 0, 0.1, 0), k > 0.55 && k < 1.6 || k > 4.4 && k < 5.6);
 
   frameView(dt0);
+  camera.updateMatrixWorld(); placePins();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
