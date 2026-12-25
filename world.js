@@ -211,7 +211,11 @@ cols.forEach((c) => { c.tag = mkTag('col'); });
 const v3 = new THREE.Vector3();
 function place(el, pos, on) {
   v3.copy(pos).project(camera);
-  const vis = on && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+  let vis = on && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+  if (vis && el.classList.contains('city')) {
+    const x = (v3.x * 0.5 + 0.5) * innerWidth, y = (-v3.y * 0.5 + 0.5) * innerHeight, w = el.offsetWidth / 2 + 8, c = F.card;
+    vis = x - w > 0 && x + w < innerWidth && !(c && x + w > c.left && x - w < c.right && y > c.top && y - 40 < c.bottom);
+  }
   el.classList.toggle('on', vis);
   el._x = vis ? (v3.x * 0.5 + 0.5) * innerWidth : null; el._y = (-v3.y * 0.5 + 0.5) * innerHeight;
   if (vis) el.style.transform = `translate(${el._x}px, ${el._y}px) translate(-50%, -110%)`;

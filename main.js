@@ -63,7 +63,7 @@
     pins[0].children[1].textContent = t('g.start'); pinsBox.classList.toggle('wait', !end && trip.length === 1);
     const left = CITIES.length - trip.length, ask = note || (left === 6 ? (touchy ? 'g.first.t' : 'g.first') : left === 1 ? 'g.last' : 'g.next');
     kmYou.textContent = roundKm(tripKm(trip)); kmBest.textContent = roundKm(BEST.len);
-    document.getElementById('km-bestbox').hidden = !end; gSolve.hidden = !!end; gReset.hidden = !end && trip.length < 2;
+    document.getElementById('km-bestbox').hidden = !end; kmYou.parentElement.hidden = end === 'shown'; gSolve.hidden = !!end; gReset.hidden = !end && trip.length < 2;
     gMsg.textContent = end ? t('g.' + end).replace('{d}', Math.round(tripKm(trip) - BEST.len).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR')) : t(ask).replace('{n}', left);
     gMsg.classList.toggle('ask', !end);
     F.trip = { v: F.trip.v + 1, you: trip.slice(), best: end && end !== 'win' ? BEST.order : null, cities: CITIES };
@@ -83,16 +83,35 @@
   // ---------------- pictures drawn from the numbers ----------------
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, at, up) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (up) up.appendChild(e); return e; };
-  // Fès: one dot for each of the 386 students
-  const COLS = 43, crowd = svgEl('svg', { viewBox: `0 0 ${COLS * 10} 90` }, document.getElementById('crowd'));
-  const heads = Array.from({ length: 386 }, (_, i) => svgEl('circle', { cx: (i % COLS) * 10 + 5, cy: Math.floor(i / COLS) * 10 + 5, r: 3 }, crowd));
-  heads[0].classList.add('me'); heads[0].setAttribute('r', 4.6);
-  // club: one ring per number, one dot per person, event or interview
+  // Fès: a zellige pattern set by one angle (Hankin's "polygons in contact"). Octagons and squares cover the plane; from
+  // the middle of each side two lines leave at the chosen angle, and the points where they meet draw the stars.
+  const ZW = 440, ZH = 150, ZU = 50, zBox = document.getElementById('zellige'), zIn = document.getElementById('angle'), zOut = document.getElementById('deg');
+  const zSvg = svgEl('svg', { viewBox: `0 0 ${ZW} ${ZH}`, preserveAspectRatio: 'xMidYMid slice' }, zBox);
+  const zStars = ['z0', 'z1', 'z2', 'zs', 'zc'].map((c) => svgEl('path', { class: c }, zSvg)), zTiles = [], zs = ZU / (1 + Math.SQRT2);
+  for (let j = 0; j <= ZH / ZU; j++) for (let i = 0; i <= Math.ceil(ZW / ZU); i++) {
+    const x = i * ZU - 5, y = j * ZU, tone = (i * 7 + j * 5 + i * j) % 3; // three blues, like glazes that never come out the same
+    zTiles.push([tone, x, y, 8, ZU / 2, 0, 1], [3, x + ZU / 2, y + ZU / 2, 4, zs / 2, Math.PI / 4, 1], [4, x, y, 8, ZU / 2, 0, 0.4]);
+  }
+  function drawZellige(deg) {
+    const th = deg * Math.PI / 180, d = zStars.map(() => ''), h = zs / 2;
+    const inner = (a) => { const t = h / (Math.cos(th) + h / a * Math.sin(th)); return Math.hypot(a - t * Math.sin(th), t * Math.cos(th)); };
+    zTiles.forEach(([k, x, y, n, a, p, z]) => { const r = inner(a) * z, R = a * z;
+      for (let q = 0; q < 2 * n; q++) { const u = p + q * Math.PI / n, l = q % 2 ? r : R; d[k] += `${q ? 'L' : 'M'}${(x + l * Math.cos(u)).toFixed(1)} ${(y + l * Math.sin(u)).toFixed(1)}`; } d[k] += 'Z'; });
+    zStars.forEach((e, k) => e.setAttribute('d', d[k])); zOut.textContent = `${Math.round(deg)}°`;
+  }
+  let zAnim = 0;
+  const setAngle = (v) => { cancelAnimationFrame(zAnim); zIn.value = v; drawZellige(+zIn.value); };
+  zIn.addEventListener('input', () => setAngle(zIn.value));
+  const zDrag = (e) => { const r = zBox.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setAngle(+zIn.min + x * (zIn.max - zIn.min)); };
+  zBox.addEventListener('pointerdown', (e) => { if (e.button) return; zBox.setPointerCapture(e.pointerId); zDrag(e); });
+  zBox.addEventListener('pointermove', (e) => { if (zBox.hasPointerCapture(e.pointerId)) zDrag(e); });
+  drawZellige(+zIn.value);
+  // club: one ring per number, one dot per person, team or event
   const orbit = svgEl('svg', { viewBox: '-150 -150 300 300' }, document.getElementById('orbit')), rings = [];
-  [[8, 50, 8.5], [10, 92, 7], [57, 136, 4.2]].forEach(([n, r, s], k) => {
+  [[8, 52, 8], [5, 94, 11], [10, 136, 8]].forEach(([n, r, s], k) => {
     svgEl('circle', { r, class: 'track' }, orbit);
     const g = svgEl('g', { class: `ring r${k}` }, orbit); rings.push(g);
-    for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI - Math.PI / 2; svgEl('circle', { cx: (r * Math.cos(a)).toFixed(2), cy: (r * Math.sin(a)).toFixed(2), r: s, class: k === 0 && i === 0 ? 'me' : '' }, g); }
+    for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI - Math.PI / 2; svgEl('circle', { cx: (r * Math.cos(a)).toFixed(2), cy: (r * Math.sin(a)).toFixed(2), r: s }, g); }
   });
   svgEl('text', { y: 6, 'text-anchor': 'middle' }, orbit).textContent = 'HITC';
   const keyRows = [...document.querySelectorAll('#keys li')];
@@ -147,12 +166,12 @@
   // one hint at a time: first where to click, on the map or beside the mouse; then, once, that the plane can be dragged
   const fly = document.getElementById('fly'), NEXT = { 0: CITIES[2], 1: CITIES[0] };
   let moves = 0, tipTimer = 0;
-  const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini';
+  const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini, .zellige, .turn-row';
   F.pins.push({ el: fly, label: true, lon: CITIES[2][1], lat: CITIES[2][2], on: () => cur === 0 && !F.simple && !fly.follow });
   function renderFly() { const c = NEXT[cur]; if (c) fly.textContent = t(touchy ? 'fly.touch' : 'fly.mouse').replace('{city}', cityName(c)); if (cur > 1 || (cur === 1 && !fly.follow)) fly.classList.remove('on'); }
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || F.simple || cur > 1 || drag) return;
-    fly.follow = !(e.target instanceof Element && e.target.closest(FREE));
+    fly.follow = !(e.target instanceof Element && e.target.closest(FREE + ', h1, h2, p, li'));
     fly.classList.toggle('follow', fly.follow); fly.classList.toggle('on', fly.follow);
     if (fly.follow) { const w = fly.offsetWidth; fly.style.transform = `translate(${Math.min(innerWidth - w - 12, e.clientX + 18)}px, ${Math.min(innerHeight - 56, e.clientY + 18)}px)`; }
   }, { passive: true });
@@ -165,13 +184,14 @@
     const nav = document.querySelector('.nav').getBoundingClientRect().bottom;
     const r = c.querySelector('.panel').getBoundingClientRect();
     const wide = w / h >= 1.05, hero = c.matches('.intro, .outro');
+    F.card = hero ? null : r;
     let x0 = 0, x1 = w, y0 = nav, y1 = deck.getBoundingClientRect().top - 8;
     if (wide && hero) x0 = w * 0.45;
     else if (wide) x0 = Math.min(w * 0.7, r.right + 16);
     else y1 = Math.max(y0 + 120, r.top - 8);
     const fit = Math.min((x1 - x0) / 1.6, y1 - y0);
     if (cur === 2) { // the game: the seven cities and their names must all fit
-      const dH = Math.min((y1 - y0) * 1.15, (x1 - x0 - 72) / 0.95); // from Agadir to Oujda the map takes 0.95 dH
+      const dH = Math.min((y1 - y0) * 1.15, (x1 - x0 - (wide ? 110 : 72)) / 0.95); // from Agadir to Oujda the map takes 0.95 dH
       F.frame = { cx: (x0 + x1) / 2 + 0.065 * dH, cy: (y0 + y1) / 2, dH }; return;
     }
     F.frame = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, dH: Math.min(h * 1.05, fit * (wide ? 1.35 : 1.6)) };
@@ -199,7 +219,7 @@
       c.classList.toggle('on', on); c.inert = !on;
     });
     computeFrame(); renderDeck(); renderFly(); markAll();
-    if (i === 1 && !show.counted && !still) { show.counted = true; setTimeout(countdown, Math.round(d * 0.5) + 300); }
+    if (i === 1 && !show.opened && !still) { show.opened = true; setTimeout(openPattern, Math.round(d * 0.5) + 300); }
     history.replaceState(null, '', i ? `#c${i}` : location.pathname + location.search);
   }
   function go(i, opt = {}) {
@@ -210,14 +230,11 @@
     show(i, d);
     if (opt.focus) chapters[i].querySelector('h1, h2')?.focus({ preventScroll: true });
   }
-  // the orange dot starts last of 386 and runs to the first place
-  function countdown() {
-    const el = document.querySelector('[data-i18n="c1.rank"]'), of = root.lang === 'en' ? ' of 386' : ' sur 386', t0 = performance.now();
-    let at = heads[0];
-    const light = (n) => { at.classList.remove('me'); at.setAttribute('r', 3); at = heads[n - 1]; at.classList.add('me'); at.setAttribute('r', 4.6); };
-    const run = (now) => { const x = Math.max(0, Math.min(1, (now - t0) / 2200)), n = Math.max(1, Math.round(386 - 385 * (1 - Math.pow(1 - x, 3)))); light(n);
-      if (n > 1) { el.textContent = n + of; requestAnimationFrame(run); } else el.innerHTML = t('c1.rank'); };
-    requestAnimationFrame(run);
+  // on arrival the slider moves by itself once: it shows what it does to the pattern
+  function openPattern() {
+    const to = +zIn.value, t0 = performance.now();
+    const run = (now) => { const x = Math.max(0, Math.min(1, (now - t0) / 2400)), v = 12 + (to - 12) * (1 - Math.pow(1 - x, 3)); zIn.value = v; drawZellige(v); if (x < 1) zAnim = requestAnimationFrame(run); };
+    zAnim = requestAnimationFrame(run);
   }
   prevBtn.addEventListener('click', () => go(cur - 1));
   nextBtn.addEventListener('click', () => go(cur === N - 1 ? 0 : cur + 1));
@@ -235,7 +252,8 @@
     if (e.target.closest(FREE)) return;
     if (cur === 2 && !end && (trip.length > 1 || nearPin(e))) return; // a tap that just misses a city is not a "next"
     if (String(getSelection() || '').length) return;
-    go(cur === N - 1 ? 0 : cur + 1);
+    if (cur === 3 && !F.fixed) { fixBtn.click(); return; } // the first tap here does what the text says
+    if (cur < N - 1) go(cur + 1); // on the last step, only the button starts again
   });
   // can this element (or a panel around it) still scroll in this direction? then the gesture is for the panel
   function canScroll(el, dir) {
@@ -275,7 +293,7 @@
   addEventListener('touchstart', (e) => {
     if (F.simple || e.touches.length > 1) { touch = null; return; }
     const p = e.touches[0];
-    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('.deck, .nav') };
+    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('.deck, .nav, .zellige, .turn-row') };
   }, { passive: true });
   addEventListener('touchend', (e) => {
     if (!touch || touch.ctl) return;

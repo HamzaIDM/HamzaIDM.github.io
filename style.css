@@ -2,8 +2,8 @@
  * paper: oklch(0.2 0.045 260) · accent: oklch(0.80 0.15 62) with a teal twin oklch(0.82 0.11 195), warm and cold bias · display: Newsreader · body: Onest · hero: his name over the whole country at night, one plain sentence, two buttons · nav: name, simple version, pause, FR/EN; a bottom bar with Back, the seven steps and Next · footer: the contact step · imagery: the product built, a WebGL relief from open elevation data · signature: a round trip over seven cities, played on the real 3D map
  * axes: dark/roman-serif/warm · posture: immersive · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, the panels sit on a moving scene; they are near-opaque glass and the scene is framed in the space they leave free */
-@import url("./tokens.css?v=20261220d");
-@import url("./base.css?v=20261220d");
+@import url("./tokens.css?v=20261225a");
+@import url("./base.css?v=20261225a");
 
 :root {
   --text-hero: clamp(3rem, 6.2vw + 0.5rem, 7.5rem);
@@ -140,9 +140,18 @@ html.tour:not(.has-read) .chapter.on .read summary::after { animation: nod 900ms
 @keyframes nod { 50% { transform: translateY(3px) rotate(45deg); } }
 .read p { margin-top: var(--space-xs); }
 
-.crowd { margin-top: var(--space-lg); }
-.crowd svg { width: 100%; height: auto; fill: var(--color-level); }
-.crowd .me { fill: var(--color-accent); }
+/* Fès: the zellige band, its slider, and the two dates */
+.zellige { margin-top: var(--space-md); border-radius: var(--radius-card); overflow: hidden; background: var(--zellige-ground); touch-action: none; cursor: ew-resize; }
+.zellige svg { display: block; width: 100%; height: clamp(84px, 100svh - 640px, 170px); stroke: var(--color-paper); stroke-width: 0.9; stroke-linejoin: round; }
+.z0 { fill: var(--zellige-1); } .z1 { fill: var(--zellige-2); } .z2 { fill: var(--zellige-3); } .zs { fill: var(--color-accent); } .zc { fill: var(--color-cold); }
+.turn { display: block; margin-top: var(--space-md); line-height: 1.4; color: var(--color-ink); }
+.panel .turn-row { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; align-items: center; gap: var(--space-sm); margin-top: var(--space-2xs); color: var(--color-ink); }
+.turn-row input { width: 100%; height: 44px; margin: 0; accent-color: var(--color-accent); cursor: ew-resize; }
+.turn-row output { text-align: right; }
+.years { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: grid; gap: var(--space-xs); }
+.years li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: var(--space-xs); align-items: baseline; line-height: 1.35; color: var(--color-ink-2); }
+.years b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); color: var(--color-accent); }
+.hero-note { max-width: 25rem; margin-top: var(--space-md); font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
 
 .game-q { font-size: var(--text-lead); line-height: 1.4; color: var(--color-ink) !important; }
 .game-msg.ask { font-weight: 600; color: var(--color-accent) !important; }
@@ -160,6 +169,7 @@ html.tour:not(.has-read) .chapter.on .read summary::after { animation: nod 900ms
 .skip-btn { min-height: 44px; padding: 0 var(--space-sm); border: 0; background: none; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.25em; cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
 .skip-btn:hover { color: var(--color-ink); }
 html.simple .game, html.no-gl .game, html:not(.js) .game { display: none; }
+html:not(.js) .zellige, html:not(.js) .turn, html:not(.js) .turn-row { display: none; }
 
 .btn { margin-top: var(--space-md); display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; cursor: pointer; transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .btn:hover { background: color-mix(in oklab, var(--color-accent) 85%, var(--color-ink)); transform: translateY(-2px); }
@@ -199,14 +209,13 @@ html.tour .chapter.on .work.on .descent { animation: draw 2.4s var(--ease-in-out
 .art-mill .mill { stroke: var(--color-accent); stroke-width: 5; } .art-mill .pa { fill: var(--color-accent); } .art-mill .pb { fill: var(--color-ink); }
 .art-wx .raw { fill: none; stroke: var(--color-accent); stroke-width: 2; } .art-wx .fx { fill: var(--color-cold); } .art-wx .base { stroke: var(--color-muted); stroke-width: 2; }
 
-/* club: each ring is a number, each dot is one person, event or interview */
+/* club: each ring is a number, each dot is one person, team or event */
 .club { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-lg); margin-top: var(--space-md); }
 .orbit svg { width: 100%; height: auto; max-height: clamp(130px, 100svh - 440px, 300px); overflow: visible; }
 .orbit text { font-family: var(--font-display); font-size: 20px; fill: var(--color-ink); }
 .track { fill: none; stroke: var(--color-rule); }
 .ring { fill: var(--color-ink-2); transform-origin: 0 0; animation: spin 60s linear infinite; transition: opacity var(--dur-short) var(--ease-out); }
 .r1 { animation-duration: 90s; animation-direction: reverse; fill: var(--color-cold); } .r2 { animation-duration: 160s; fill: var(--color-blue); }
-.ring .me { fill: var(--color-accent); }
 .picked .ring:not(.hot) { opacity: 0.2; }
 @keyframes spin { to { transform: rotate(360deg); } }
 html.paused .ring { animation-play-state: paused; }
@@ -252,7 +261,8 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
   .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .steps a { height: 24px; padding: 0; }
   .pos { display: block; }
-  .tip { bottom: calc(100% - 4px); font-size: var(--text-md); }
+  .tip { bottom: calc(100% - 2px); padding: 0 var(--space-md); font-size: var(--text-md); line-height: 1.5; }
+  .deck-mid:has(.tip.on) .pos { visibility: hidden; }
 }
 
 /* phones and tablets upright: the scene above, the text below it, the bar at the bottom */
@@ -280,9 +290,12 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
 }
 @media (max-width: 40rem) and (min-height: 540.01px) {
   html.tour .chapter:not(.intro):not(.outro) > .panel { max-height: 64%; }
+  html.tour #c1 > .panel { max-height: 70%; }
+  .zellige svg { height: clamp(68px, 100svh - 744px, 110px); }
+  .years { gap: var(--space-2xs); font-size: var(--text-sm); }
   html.tour #c4 > .panel, html.tour #c5 > .panel { max-height: 82%; }
   .panel h2 { font-size: 1.5rem; }
-  .panel p, .crowd, .club, .tabs, .works { margin-top: var(--space-sm); }
+  .panel p, .zellige, .turn, .club, .tabs, .works { margin-top: var(--space-sm); }
   .when { margin: 0 0 var(--space-3xs) !important; }
   .short, .game-q { font-size: var(--text-md); }
   .btn { margin-top: var(--space-sm); min-height: 44px; }
@@ -291,8 +304,8 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
   .pic { height: clamp(120px, 100svh - 600px, 220px); }
   .work h3 { font-size: var(--text-lg); }
   .club { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
-  .orbit svg { max-height: clamp(130px, 100svh - 590px, 260px); }
-  .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } .keys li:nth-child(3) { grid-column: 1 / -1; }
+  .orbit svg { max-height: clamp(110px, 100svh - 650px, 230px); }
+  .keys { gap: 0; }
   .keys li { grid-template-columns: 2.4rem minmax(0, 1fr); gap: var(--space-xs); padding: var(--space-2xs); font-size: var(--text-sm); }
   .contact-links { margin-top: var(--space-lg); gap: var(--space-xs); } .contact-links a, .copy { min-height: 44px; padding: 0 var(--space-md); }
   .credits { margin-top: var(--space-lg) !important; }
@@ -303,6 +316,7 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
   :root { --text-hero: clamp(2.3rem, 10vw, 3rem); }
   .hero-lead { font-size: var(--text-md); }
   .hero-actions { margin-top: var(--space-md) !important; }
+  .hero-note { display: none; }
   .btn { min-height: 44px; }
   .contact-title { font-size: var(--text-2xl) !important; }
 }
@@ -336,7 +350,7 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
 
 @media (max-height: 540px) {
   .panel h2 { font-size: var(--text-lg); } .when { margin-bottom: 0 !important; }
-  .panel p, .crowd, .club, .tabs, .works, .btn { margin-top: var(--space-xs); }
+  .panel p, .zellige, .turn, .club, .tabs, .works, .btn { margin-top: var(--space-xs); }
   .short, .game-q, .game-msg, .keys li { font-size: var(--text-sm); }
   .tn { display: none; } .tp { height: 38px; } .pic { height: 96px; } .work h3 { font-size: var(--text-md); }
   .club { grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-sm); } .orbit svg { max-height: 8rem; } .keys { gap: 0; } .keys li { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-xs); padding: var(--space-2xs); }
@@ -345,6 +359,7 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
 .ts { display: none; }
 .copy { min-height: 48px; }
 .outro .panel-hero { max-width: 42rem; }
+.contact-title { padding-top: 0.22em; } /* room for the accent of É */
 
 /* the chart drawn in the card, where the 3D labels are not shown (phones, text version) */
 .mini { display: none; list-style: none; margin: var(--space-sm) 0 0; padding: 0; gap: 3px; }
