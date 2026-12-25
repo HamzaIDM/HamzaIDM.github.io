@@ -11,7 +11,7 @@
   --color-paper: oklch(0.2 0.045 260); --color-paper-2: oklch(0.235 0.05 260); --color-paper-3: oklch(0.29 0.055 258);
   --color-ink: oklch(0.955 0.008 240); --color-ink-2: oklch(0.86 0.014 240); --color-muted: oklch(0.72 0.02 245);
   --color-rule: oklch(0.38 0.045 255); --color-cold: oklch(0.82 0.11 195); --color-blue: oklch(0.72 0.13 255); --color-level: oklch(0.55 0.03 245);
-  --color-accent: oklch(0.80 0.15 62); --color-accent-ink: oklch(0.20 0.03 250); --color-focus: oklch(0.90 0.12 85); --zellige-ground: oklch(0.93 0.025 88); --zellige-1: oklch(0.46 0.13 258); --zellige-2: oklch(0.52 0.13 252); --zellige-3: oklch(0.41 0.12 262);
+  --color-accent: oklch(0.80 0.15 62); --color-accent-ink: oklch(0.20 0.03 250); --color-focus: oklch(0.90 0.12 85);
   --font-display: "Newsreader", ui-serif, serif; --font-body: "Onest", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   --radius-card: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.02em;

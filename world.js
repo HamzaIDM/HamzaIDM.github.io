@@ -62,13 +62,14 @@ const U = {
   cSea: { value: C.paper.clone().multiplyScalar(0.62) }, cLand: { value: C.paper3 }, cMor: { value: C.paper3.clone().lerp(C.cold, 0.18) },
   cPeak: { value: C.ink2.clone().multiplyScalar(0.8) }, cLine: { value: C.warm }, cCoast: { value: C.cold }, cFog: { value: C.paper.clone().multiplyScalar(0.75) },
   camPos: { value: new THREE.Vector3() }, dawn: { value: 0 }, density: { value: 0.075 },
+  sink: { value: 0 }, sbox: { value: new THREE.Vector4(0, 0, 1, 1) }, // step Fès: how far this relief goes down, and where, to make room for the detailed one
 };
 const terrain = new THREE.Mesh(
   new THREE.PlaneGeometry(W, DEP, small ? 240 : 420, small ? 252 : 441).rotateX(-Math.PI / 2),
   new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: /* glsl */`
-      uniform sampler2D map; uniform float hs; uniform vec2 texel, cell;
+      uniform sampler2D map; uniform float hs, sink; uniform vec4 sbox; uniform vec2 texel, cell;
       varying vec2 vUv; varying float vH; varying vec3 vW, vN;
       float h(vec2 p) { vec4 t = texture2D(map, p); return t.r * t.r * hs * min(1.0, t.b * 2.0) - (1.0 - t.b) * 0.03; }
       void main() {
@@ -76,11 +77,12 @@ const terrain = new THREE.Mesh(
         float y = h(vUv); vH = texture2D(map, vUv).r;
         float hl = h(vUv - vec2(texel.x, 0.)), hr = h(vUv + vec2(texel.x, 0.)), hu = h(vUv - vec2(0., texel.y)), hd = h(vUv + vec2(0., texel.y));
         vN = normalize(vec3((hl - hr) / (2.0 * cell.x), 1.0, (hu - hd) / (2.0 * cell.y)));
+        vec2 sb = (position.xz - sbox.xy) / sbox.zw; y -= sink * 0.16 * smoothstep(0.015, 0.16, min(min(sb.x, 1.0 - sb.x), min(sb.y, 1.0 - sb.y)));
         vec4 w = modelMatrix * vec4(position.x, y, position.z, 1.0); vW = w.xyz;
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D map; uniform vec3 cSea, cLand, cMor, cPeak, cLine, cCoast, cFog, camPos; uniform float dawn, density;
+      uniform sampler2D map; uniform vec3 cSea, cLand, cMor, cPeak, cLine, cCoast, cFog, camPos; uniform float dawn, density, sink;
       varying vec2 vUv; varying float vH; varying vec3 vW, vN;
       void main() {
         vec4 t = texture2D(map, vUv); float mor = t.g, land = t.b;
@@ -102,7 +104,7 @@ const terrain = new THREE.Mesh(
         float d = length(vW - camPos);
         float fog = 1.0 - exp(-d * d * density * density);
         col = mix(col, cFog, clamp(fog, 0.0, 0.92));
-        col = mix(cFog, col, edge);
+        col = mix(cFog, col, edge); col = mix(col, cFog, sink * 0.84);
         gl_FragColor = vec4(col, 1.0);
       }`,
   }));
@@ -212,7 +214,7 @@ const v3 = new THREE.Vector3();
 function place(el, pos, on) {
   v3.copy(pos).project(camera);
   let vis = on && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
-  if (vis && el.classList.contains('city')) {
+  if (vis && el.matches('.city, .land')) { // the name of a place: whole, and not on the card, or not at all
     const x = (v3.x * 0.5 + 0.5) * innerWidth, y = (-v3.y * 0.5 + 0.5) * innerHeight, w = el.offsetWidth / 2 + 8, c = F.card;
     vis = x - w > 0 && x + w < innerWidth && !(c && x + w > c.left && x - w < c.right && y > c.top && y - 40 < c.bottom);
   }
@@ -268,7 +270,7 @@ const MID = FES.clone().lerp(CASA, 0.5);
 const off = (p, x, y, z) => p.clone().add(new THREE.Vector3(x, y, z));
 const keys = [
   { p: new THREE.Vector3(0.9, 8.2, 7.4), l: new THREE.Vector3(-0.2, 0, -0.9) },
-  { p: off(FES, 0.15, 1.7, 2.4), l: off(FES, -0.25, 0, -0.1) },
+  { p: off(FES, 0.10, 0.66, 0.90), l: off(FES, 0, 0, -0.03) }, // close to the relief around Fès (fes.js)
   { p: world(-5.6, 32.5).add(new THREE.Vector3(0, 5.2, 2.7)), l: world(-5.6, 32.5) }, // the whole north, seen from above, for the game
   { p: off(CASA, 0.05, 1.25, 2.05), l: off(CASA, 0.05, 0.86, 0) },
   { p: off(CASA, -1.4, 2.4, 2.4), l: off(CASA, 1.2, 0, -1.4) },
@@ -295,6 +297,12 @@ function frameView(dt) {
   camera.aspect = 1.6;
   camera.setViewOffset(dW, fr.dH, dW / 2 - fr.cx, fr.dH / 2 - fr.cy, w, h);
 }
+// step Fès: a detailed relief and its water, in a file of their own that loads after the first screen
+let fes = null;
+const loadFes = () => import('./fes.js' + new URL(import.meta.url).search)
+  .then((m) => m.default({ scene, camera, renderer, U, C, W, DEP, uvOf, smooth, small, still, F, mkTag, place, glowTex }))
+  .then((x) => { fes = F.water = x; }, () => { F.water = false; root.classList.add('no-fes'); pathP.points[1].copy(off(FES, 0.15, 1.7, 2.4)); pathL.points[1].copy(off(FES, -0.25, 0, -0.1)); })
+  .then(() => dispatchEvent(new Event('fes')));
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let last = performance.now(), time = 0, running = true;
 function frame(now) {
@@ -317,13 +325,14 @@ function frame(now) {
   // wind: quieter while the instrument is on screen
   const instVis = smooth(2.62, 3.0, k) * (1 - smooth(3.15, 3.6, k));
   const gameVis = smooth(1.6, 1.95, k) * (1 - smooth(2.1, 2.5, k));
-  if (!still || time < 0.1) updateWind(still ? 0 : dt, time, 0.32 * (1 - 0.65 * instVis));
+  const near = fes ? fes.update(k, dt, dt0, time) : 0; U.sink.value = near; // how much the detailed relief of Fès shows
+  if (!still || time < 0.1) updateWind(still ? 0 : dt, time, 0.32 * (1 - 0.65 * instVis) * (1 - 0.85 * near));
 
   // the road draws itself between Fès and Casablanca
   roadGeo.setDrawRange(0, Math.floor(roadCount * smooth(1.15, 1.7, k) / 3) * 3);
   road.material.opacity = 0.95 * (1 - gameVis); road.visible = gameVis < 0.98;
   drawTrip(); arcs.visible = gameVis > 0.02; arcs.children.forEach((m) => { m.material.opacity = gameVis; });
-  beacons.forEach((b, i) => { const s = 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(still || F.paused ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
+  beacons.forEach((b, i) => { b.s.visible = b.ring.visible = near < 0.35; const s = 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(still || F.paused ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
 
   // columns
   inst.visible = instVis > 0.01; inst.scale.set(1, Math.max(0.001, instVis), 1);
@@ -339,7 +348,7 @@ function frame(now) {
     place(c.tag, v3.clone(), instVis > 0.6);
   });
   if (instVis > 0.6) spreadTags();
-  place(tagFes, off(FES, 0, 0.1, 0), k > 0.55 && k < 1.6);
+  place(tagFes, near > 0.5 ? fes.city : off(FES, 0, 0.1, 0), k > 0.55 && k < 1.6);
   place(tagCasa, off(CASA, 0, 0.1, 0), k > 0.55 && k < 1.6 || k > 4.4 && k < 5.6);
 
   frameView(dt0);
@@ -349,4 +358,4 @@ function frame(now) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } });
 step(0.9);
-requestAnimationFrame((t) => { last = t; frame(t); done(); });
+requestAnimationFrame((t) => { last = t; frame(t); done(); loadFes(); });

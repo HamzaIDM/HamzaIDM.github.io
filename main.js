@@ -10,7 +10,8 @@
   const FR = Object.assign({}, window.I18N_FR_EXTRA);
   document.querySelectorAll('[data-i18n]').forEach((el) => { FR[el.dataset.i18n] = el.innerHTML; });
   document.querySelectorAll('[data-i18n-label]').forEach((el) => { FR[el.dataset.i18nLabel] = el.getAttribute('aria-label'); });
-  const t = (key) => (root.lang === 'en' ? window.I18N_EN : FR)[key];
+  const touchy = matchMedia('(pointer: coarse)').matches; // a finger: some texts say "touch" instead of "click" (keys ending in .t)
+  const t = (F.t = (key) => { const L = root.lang === 'en' ? window.I18N_EN : FR; return (touchy && L[key + '.t']) || L[key]; });
   const nf = (x, d = 2, sign = false) => (sign && x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString(root.lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   function setLang(l, chosen = false) {
     root.lang = l;
@@ -47,7 +48,6 @@
     (function next(o, left) { if (!left.length) { const l = tripKm([...o, 0]); if (l < len - 1e-9) { len = l; best = [...o, 0]; } return; } left.forEach((c) => next([...o, c], left.filter((x) => x !== c))); })([0], CITIES.map((_, i) => i).slice(1));
     return { order: best, len };
   })();
-  const touchy = matchMedia('(pointer: coarse)').matches;
   const game = document.getElementById('game'), pinsBox = document.getElementById('pins'), gMsg = document.getElementById('game-msg');
   const gSolve = document.getElementById('g-solve'), gReset = document.getElementById('g-reset'), kmYou = document.getElementById('km-you'), kmBest = document.getElementById('km-best');
   let trip = [0], end = '', note = ''; // end: '' while playing, then 'win', 'lose' or 'shown'
@@ -83,29 +83,6 @@
   // ---------------- pictures drawn from the numbers ----------------
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, at, up) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (up) up.appendChild(e); return e; };
-  // Fès: a zellige pattern set by one angle (Hankin's "polygons in contact"). Octagons and squares cover the plane; from
-  // the middle of each side two lines leave at the chosen angle, and the points where they meet draw the stars.
-  const ZW = 440, ZH = 150, ZU = 50, zBox = document.getElementById('zellige'), zIn = document.getElementById('angle'), zOut = document.getElementById('deg');
-  const zSvg = svgEl('svg', { viewBox: `0 0 ${ZW} ${ZH}`, preserveAspectRatio: 'xMidYMid slice' }, zBox);
-  const zStars = ['z0', 'z1', 'z2', 'zs', 'zc'].map((c) => svgEl('path', { class: c }, zSvg)), zTiles = [], zs = ZU / (1 + Math.SQRT2);
-  for (let j = 0; j <= ZH / ZU; j++) for (let i = 0; i <= Math.ceil(ZW / ZU); i++) {
-    const x = i * ZU - 5, y = j * ZU, tone = (i * 7 + j * 5 + i * j) % 3; // three blues, like glazes that never come out the same
-    zTiles.push([tone, x, y, 8, ZU / 2, 0, 1], [3, x + ZU / 2, y + ZU / 2, 4, zs / 2, Math.PI / 4, 1], [4, x, y, 8, ZU / 2, 0, 0.4]);
-  }
-  function drawZellige(deg) {
-    const th = deg * Math.PI / 180, d = zStars.map(() => ''), h = zs / 2;
-    const inner = (a) => { const t = h / (Math.cos(th) + h / a * Math.sin(th)); return Math.hypot(a - t * Math.sin(th), t * Math.cos(th)); };
-    zTiles.forEach(([k, x, y, n, a, p, z]) => { const r = inner(a) * z, R = a * z;
-      for (let q = 0; q < 2 * n; q++) { const u = p + q * Math.PI / n, l = q % 2 ? r : R; d[k] += `${q ? 'L' : 'M'}${(x + l * Math.cos(u)).toFixed(1)} ${(y + l * Math.sin(u)).toFixed(1)}`; } d[k] += 'Z'; });
-    zStars.forEach((e, k) => e.setAttribute('d', d[k])); zOut.textContent = `${Math.round(deg)}°`;
-  }
-  let zAnim = 0;
-  const setAngle = (v) => { cancelAnimationFrame(zAnim); zIn.value = v; drawZellige(+zIn.value); };
-  zIn.addEventListener('input', () => setAngle(zIn.value));
-  const zDrag = (e) => { const r = zBox.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setAngle(+zIn.min + x * (zIn.max - zIn.min)); };
-  zBox.addEventListener('pointerdown', (e) => { if (e.button) return; zBox.setPointerCapture(e.pointerId); zDrag(e); });
-  zBox.addEventListener('pointermove', (e) => { if (zBox.hasPointerCapture(e.pointerId)) zDrag(e); });
-  drawZellige(+zIn.value);
   // club: one ring per number, one dot per person, team or event
   const orbit = svgEl('svg', { viewBox: '-150 -150 300 300' }, document.getElementById('orbit')), rings = [];
   [[8, 52, 8], [5, 94, 11], [10, 136, 8]].forEach(([n, r, s], k) => {
@@ -166,12 +143,19 @@
   // one hint at a time: first where to click, on the map or beside the mouse; then, once, that the plane can be dragged
   const fly = document.getElementById('fly'), NEXT = { 0: CITIES[2], 1: CITIES[0] };
   let moves = 0, tipTimer = 0;
-  const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini, .zellige, .turn-row';
+  const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini';
   F.pins.push({ el: fly, label: true, lon: CITIES[2][1], lat: CITIES[2][2], on: () => cur === 0 && !F.simple && !fly.follow });
-  function renderFly() { const c = NEXT[cur]; if (c) fly.textContent = t(touchy ? 'fly.touch' : 'fly.mouse').replace('{city}', cityName(c)); if (cur > 1 || (cur === 1 && !fly.follow)) fly.classList.remove('on'); }
+  // step Fès: a click on the relief lets a drop fall (F.water, from fes.js; false if the relief could not be loaded)
+  const onRelief = (e) => (F.water && !(e.target instanceof Element && e.target.closest('.panel')) ? F.water.at(e.clientX, e.clientY) : null);
+  function renderFly() {
+    const c = NEXT[cur]; if (c) fly.textContent = cur === 1 && F.water !== false ? t('fly.drop') : t(touchy ? 'fly.touch' : 'fly.mouse').replace('{city}', cityName(c));
+    if (cur > 1 || (cur === 1 && !fly.follow)) fly.classList.remove('on');
+  }
+  addEventListener('fes', () => { renderFly(); if (!F.simple) computeFrame(); markAll(); });
+  document.getElementById('drop').addEventListener('click', () => F.water && F.water.next()); // the same with the keyboard
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || F.simple || cur > 1 || drag) return;
-    fly.follow = !(e.target instanceof Element && e.target.closest(FREE + ', h1, h2, p, li'));
+    fly.follow = !(e.target instanceof Element && e.target.closest(FREE + ', h1, h2, p, li')) && (cur !== 1 || F.water === false || (!fly.known && !!onRelief(e)));
     fly.classList.toggle('follow', fly.follow); fly.classList.toggle('on', fly.follow);
     if (fly.follow) { const w = fly.offsetWidth; fly.style.transform = `translate(${Math.min(innerWidth - w - 12, e.clientX + 18)}px, ${Math.min(innerHeight - 56, e.clientY + 18)}px)`; }
   }, { passive: true });
@@ -189,7 +173,9 @@
     if (wide && hero) x0 = w * 0.45;
     else if (wide) x0 = Math.min(w * 0.7, r.right + 16);
     else y1 = Math.max(y0 + 120, r.top - 8);
+    F.free = { x0, x1, y0, y1 };
     const fit = Math.min((x1 - x0) / 1.6, y1 - y0);
+    if (cur === 1 && wide && F.water !== false) { F.frame = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 + 6, dH: h * 1.12 }; return; } // Fès: the relief fills the free part
     if (cur === 2) { // the game: the seven cities and their names must all fit
       const dH = Math.min((y1 - y0) * 1.15, (x1 - x0 - (wide ? 110 : 72)) / 0.95); // from Agadir to Oujda the map takes 0.95 dH
       F.frame = { cx: (x0 + x1) / 2 + 0.065 * dH, cy: (y0 + y1) / 2, dH }; return;
@@ -219,7 +205,6 @@
       c.classList.toggle('on', on); c.inert = !on;
     });
     computeFrame(); renderDeck(); renderFly(); markAll();
-    if (i === 1 && !show.opened && !still) { show.opened = true; setTimeout(openPattern, Math.round(d * 0.5) + 300); }
     history.replaceState(null, '', i ? `#c${i}` : location.pathname + location.search);
   }
   function go(i, opt = {}) {
@@ -229,12 +214,6 @@
     const d = opt.instant ? (cancelAnimationFrame(anim), F.k = i, 0) : tween(F.k, i);
     show(i, d);
     if (opt.focus) chapters[i].querySelector('h1, h2')?.focus({ preventScroll: true });
-  }
-  // on arrival the slider moves by itself once: it shows what it does to the pattern
-  function openPattern() {
-    const to = +zIn.value, t0 = performance.now();
-    const run = (now) => { const x = Math.max(0, Math.min(1, (now - t0) / 2400)), v = 12 + (to - 12) * (1 - Math.pow(1 - x, 3)); zIn.value = v; drawZellige(v); if (x < 1) zAnim = requestAnimationFrame(run); };
-    zAnim = requestAnimationFrame(run);
   }
   prevBtn.addEventListener('click', () => go(cur - 1));
   nextBtn.addEventListener('click', () => go(cur === N - 1 ? 0 : cur + 1));
@@ -250,6 +229,7 @@
   addEventListener('click', (e) => {
     if (F.simple || e.button !== 0 || e.defaultPrevented) return;
     if (e.target.closest(FREE)) return;
+    if (cur === 1 && F.water !== false) { const p = onRelief(e); if (p) { F.water.fall(p); fly.known = true; fly.follow = false; fly.classList.remove('follow', 'on'); } return; }
     if (cur === 2 && !end && (trip.length > 1 || nearPin(e))) return; // a tap that just misses a city is not a "next"
     if (String(getSelection() || '').length) return;
     if (cur === 3 && !F.fixed) { fixBtn.click(); return; } // the first tap here does what the text says
@@ -293,7 +273,7 @@
   addEventListener('touchstart', (e) => {
     if (F.simple || e.touches.length > 1) { touch = null; return; }
     const p = e.touches[0];
-    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('.deck, .nav, .zellige, .turn-row') };
+    touch = { x: p.clientX, y: p.clientY, t: performance.now(), down: canScroll(e.target, 1), up: canScroll(e.target, -1), ctl: !!e.target.closest('.deck, .nav') };
   }, { passive: true });
   addEventListener('touchend', (e) => {
     if (!touch || touch.ctl) return;
@@ -364,7 +344,7 @@
   if (initial !== 'fr' && initial !== 'en') initial = systemLang();
   const m = location.hash.match(/^#c(\d)$/);
   cur = m ? Math.min(N - 1, +m[1]) : 0;
-  if (initial === 'en') setLang('en'); else { renderInstrument(); renderTools(); renderGame(); renderFly(); }
+  setLang(initial);
   if (root.classList.contains('simple')) { F.simple = true; reads.forEach((d) => { d.open = true; }); renderTools(); renderDeck(); if (m) requestAnimationFrame(() => chapters[cur].scrollIntoView()); }
   else go(cur, { instant: true });
 

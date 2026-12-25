@@ -2,8 +2,8 @@
  * paper: oklch(0.2 0.045 260) · accent: oklch(0.80 0.15 62) with a teal twin oklch(0.82 0.11 195), warm and cold bias · display: Newsreader · body: Onest · hero: his name over the whole country at night, one plain sentence, two buttons · nav: name, simple version, pause, FR/EN; a bottom bar with Back, the seven steps and Next · footer: the contact step · imagery: the product built, a WebGL relief from open elevation data · signature: a round trip over seven cities, played on the real 3D map
  * axes: dark/roman-serif/warm · posture: immersive · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, the panels sit on a moving scene; they are near-opaque glass and the scene is framed in the space they leave free */
-@import url("./tokens.css?v=20261225a");
-@import url("./base.css?v=20261225a");
+@import url("./tokens.css?v=20261225b");
+@import url("./base.css?v=20261225b");
 
 :root {
   --text-hero: clamp(3rem, 6.2vw + 0.5rem, 7.5rem);
@@ -26,6 +26,10 @@ html.tour #world { cursor: pointer; }
 .tag { position: absolute; left: 0; top: 0; font-size: var(--text-xs); color: var(--color-ink); white-space: nowrap; opacity: 0; transition: opacity var(--dur-long) var(--ease-out); text-shadow: 0 0 6px var(--color-paper); }
 .tag.on { opacity: 1; }
 .tag.city { font-family: var(--font-display); font-size: var(--text-lg); }
+.tag.land { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-2); } .tag.land.on { opacity: 0.85; }
+.tag.river { font-family: var(--font-display); font-style: italic; font-size: 1rem; letter-spacing: 0.06em; text-transform: none; color: var(--color-cold); }
+@media (max-width: 40rem) and (max-height: 720px) { .tag.land:not(.river) { display: none; } } /* a small map: only the river keeps its name */
+.tag.drop { color: var(--color-accent); font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tag b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
 
 .loader { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-content: center; gap: var(--space-md); background: var(--color-paper); color: var(--color-ink-2); transition: opacity var(--dur-long) var(--ease-out), visibility var(--dur-long); }
@@ -140,15 +144,14 @@ html.tour:not(.has-read) .chapter.on .read summary::after { animation: nod 900ms
 @keyframes nod { 50% { transform: translateY(3px) rotate(45deg); } }
 .read p { margin-top: var(--space-xs); }
 
-/* Fès: the zellige band, its slider, and the two dates */
-.zellige { margin-top: var(--space-md); border-radius: var(--radius-card); overflow: hidden; background: var(--zellige-ground); touch-action: none; cursor: ew-resize; }
-.zellige svg { display: block; width: 100%; height: clamp(84px, 100svh - 640px, 170px); stroke: var(--color-paper); stroke-width: 0.9; stroke-linejoin: round; }
-.z0 { fill: var(--zellige-1); } .z1 { fill: var(--zellige-2); } .z2 { fill: var(--zellige-3); } .zs { fill: var(--color-accent); } .zc { fill: var(--color-cold); }
-.turn { display: block; margin-top: var(--space-md); line-height: 1.4; color: var(--color-ink); }
-.panel .turn-row { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; align-items: center; gap: var(--space-sm); margin-top: var(--space-2xs); color: var(--color-ink); }
-.turn-row input { width: 100%; height: 44px; margin: 0; accent-color: var(--color-accent); cursor: ew-resize; }
-.turn-row output { text-align: right; }
-.years { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: grid; gap: var(--space-xs); }
+/* Fès: a line that says what to do on the relief (or a picture of it where there is no 3D), and the two dates */
+.no-3d { display: none; margin: var(--space-md) 0 0; }
+.no-3d img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); }
+.no-3d figcaption { margin-top: var(--space-xs); color: var(--color-ink); line-height: 1.4; }
+html.simple .no-3d, html.no-gl .no-3d, html:not(.js) .no-3d, html.no-fes .no-3d { display: block; }
+html.simple .in-3d, html.no-gl .in-3d, html:not(.js) .in-3d, html.no-fes .in-3d, html.simple .by-key, html.no-gl .by-key, html:not(.js) .by-key, html.no-fes .by-key { display: none; }
+.by-key:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only for the keyboard: with a mouse or a finger, the relief is the button */
+.years { list-style: none; margin: var(--space-md) 0 0; padding: 0; display: grid; gap: var(--space-xs); }
 .years li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: var(--space-xs); align-items: baseline; line-height: 1.35; color: var(--color-ink-2); }
 .years b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); color: var(--color-accent); }
 .hero-note { max-width: 25rem; margin-top: var(--space-md); font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
@@ -169,7 +172,6 @@ html.tour:not(.has-read) .chapter.on .read summary::after { animation: nod 900ms
 .skip-btn { min-height: 44px; padding: 0 var(--space-sm); border: 0; background: none; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.25em; cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
 .skip-btn:hover { color: var(--color-ink); }
 html.simple .game, html.no-gl .game, html:not(.js) .game { display: none; }
-html:not(.js) .zellige, html:not(.js) .turn, html:not(.js) .turn-row { display: none; }
 
 .btn { margin-top: var(--space-md); display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; cursor: pointer; transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .btn:hover { background: color-mix(in oklab, var(--color-accent) 85%, var(--color-ink)); transform: translateY(-2px); }
@@ -291,11 +293,10 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
 @media (max-width: 40rem) and (min-height: 540.01px) {
   html.tour .chapter:not(.intro):not(.outro) > .panel { max-height: 64%; }
   html.tour #c1 > .panel { max-height: 70%; }
-  .zellige svg { height: clamp(68px, 100svh - 744px, 110px); }
-  .years { gap: var(--space-2xs); font-size: var(--text-sm); }
+  .years { gap: var(--space-2xs); } .why, .years { font-size: var(--text-sm); }
   html.tour #c4 > .panel, html.tour #c5 > .panel { max-height: 82%; }
   .panel h2 { font-size: 1.5rem; }
-  .panel p, .zellige, .turn, .club, .tabs, .works { margin-top: var(--space-sm); }
+  .panel p, .years, .club, .tabs, .works { margin-top: var(--space-sm); }
   .when { margin: 0 0 var(--space-3xs) !important; }
   .short, .game-q { font-size: var(--text-md); }
   .btn { margin-top: var(--space-sm); min-height: 44px; }
@@ -349,8 +350,8 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
 }
 
 @media (max-height: 540px) {
-  .panel h2 { font-size: var(--text-lg); } .when { margin-bottom: 0 !important; }
-  .panel p, .zellige, .turn, .club, .tabs, .works, .btn { margin-top: var(--space-xs); }
+  .panel h2 { font-size: var(--text-lg); } .when { margin-bottom: 0 !important; } .why, .years { font-size: var(--text-sm); }
+  .panel p, .years, .club, .tabs, .works, .btn { margin-top: var(--space-xs); }
   .short, .game-q, .game-msg, .keys li { font-size: var(--text-sm); }
   .tn { display: none; } .tp { height: 38px; } .pic { height: 96px; } .work h3 { font-size: var(--text-md); }
   .club { grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-sm); } .orbit svg { max-height: 8rem; } .keys { gap: 0; } .keys li { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-xs); padding: var(--space-2xs); }
