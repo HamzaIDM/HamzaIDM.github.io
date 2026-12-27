@@ -2,8 +2,8 @@
  * paper: oklch(0.2 0.045 260) · accent: oklch(0.80 0.15 62) with a teal twin oklch(0.82 0.11 195), warm and cold bias · display: Newsreader · body: Onest · hero: his name over the whole country at night, one plain sentence, two buttons · nav: name, simple version, pause, FR/EN; a bottom bar with Back, the seven steps and Next · footer: the contact step · imagery: the product built, a WebGL relief from open elevation data · signature: a round trip over seven cities, played on the real 3D map
  * axes: dark/roman-serif/warm · posture: immersive · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, the panels sit on a moving scene; they are near-opaque glass and the scene is framed in the space they leave free */
-@import url("./tokens.css?v=20261225b");
-@import url("./base.css?v=20261225b");
+@import url("./tokens.css?v=20261227a");
+@import url("./base.css?v=20261227a");
 
 :root {
   --text-hero: clamp(3rem, 6.2vw + 0.5rem, 7.5rem);

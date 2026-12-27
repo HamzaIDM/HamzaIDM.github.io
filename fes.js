@@ -137,6 +137,8 @@ export default async function fes({ scene, camera, renderer, U, C, W, DEP, uvOf,
     let x = (at3.x * 0.5 + 0.5) * innerWidth, y = (0.5 - at3.y * 0.5) * innerHeight + (end ? b + 10 : -18);
     if (end && y > y1 - 4) x -= a; // no room under the start: beside the line, not on it
     x = Math.min(x1 - a, Math.max(x0 + a, x)); y = Math.min(y1 - 4, Math.max(y0 + b + 6, y));
+    const c = document.querySelector('.tag.city.on')?.getBoundingClientRect(); // never over the name of the city: beside it, on the drop's side
+    if (c && x + a - 14 > c.left - 8 && x - a + 14 < c.right + 8 && y > c.top - 2 && y - b < c.bottom + 2) x = x <= (c.left + c.right) / 2 ? c.left - 8 - a + 14 : c.right + 8 + a - 14;
     tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
   }
 
