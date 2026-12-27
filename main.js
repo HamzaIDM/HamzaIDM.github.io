@@ -140,11 +140,11 @@
   const drop = () => { if (!drag) return; drag = null; root.classList.remove('flying'); go(cur); };
   plane.addEventListener('pointerup', drop); plane.addEventListener('pointercancel', drop);
 
-  // one hint at a time: first where to click, on the map or beside the mouse; then, once, that the plane can be dragged
+  // one hint at a time: first where to click, on the map until the mouse moves, then always beside the mouse; then, once, that the plane can be dragged
   const fly = document.getElementById('fly'), NEXT = { 0: CITIES[2], 1: CITIES[0] };
   let moves = 0, tipTimer = 0;
   const FREE = 'a, button, input, label, select, textarea, summary, details, [contenteditable], .nav, .deck, .loader, .gal, .club, .game, .mini';
-  F.pins.push({ el: fly, label: true, lon: CITIES[2][1], lat: CITIES[2][2], on: () => cur === 0 && !F.simple && !fly.follow });
+  F.pins.push({ el: fly, label: true, lon: CITIES[2][1], lat: CITIES[2][2], on: () => cur === 0 && !F.simple && !fly.mouse });
   // step Fès: a click on the relief lets a drop fall (F.water, from fes.js; false if the relief could not be loaded)
   const onRelief = (e) => (F.water && !(e.target instanceof Element && e.target.closest('.panel')) ? F.water.at(e.clientX, e.clientY) : null);
   function renderFly() {
@@ -154,10 +154,13 @@
   addEventListener('fes', () => { renderFly(); if (!F.simple) computeFrame(); markAll(); });
   document.getElementById('drop').addEventListener('click', () => F.water && F.water.next()); // the same with the keyboard
   addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || F.simple || cur > 1 || drag) return;
-    fly.follow = !(e.target instanceof Element && e.target.closest(FREE + ', h1, h2, p, li')) && (cur !== 1 || F.water === false || (!fly.known && !!onRelief(e)));
+    const el = e.target instanceof Element ? e.target : null;
+    if (e.pointerType !== 'mouse') { fly.mouse = false; return; }
+    if (F.simple || cur > 1 || drag || (el && el.closest('.loader'))) return;
+    fly.mouse = true; // from now on the label never goes back to the map: beside the mouse, or hidden where a click does something else
+    fly.follow = !(el && el.closest(FREE)) && (cur !== 1 || F.water === false || (!fly.known && !!onRelief(e)));
     fly.classList.toggle('follow', fly.follow); fly.classList.toggle('on', fly.follow);
-    if (fly.follow) { const w = fly.offsetWidth; fly.style.transform = `translate(${Math.min(innerWidth - w - 12, e.clientX + 18)}px, ${Math.min(innerHeight - 56, e.clientY + 18)}px)`; }
+    const w = fly.offsetWidth; fly.style.transform = `translate(${Math.min(innerWidth - w - 12, e.clientX + 18)}px, ${Math.min(innerHeight - 56, e.clientY + 18)}px)`;
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { fly.follow = false; fly.classList.remove('follow', 'on'); });
   const tipDone = () => { clearTimeout(tipTimer); tip.classList.remove('on'); moves = 99; };
