@@ -1,5 +1,5 @@
-// Night flight over Morocco. Relief from terrain.png (R = sqrt(elevation/4200 m), G = Morocco with its Sahara, B = land),
-// Web Mercator over lon [-18, 0], lat [20.5, 37]. The camera follows window.FLIGHT.k (0 to 6), set by main.js from the scroll.
+// Night flight over Morocco. Relief from terrain.webp (R = sqrt(elevation/4200 m), G = Morocco with its Sahara, B = land),
+// Web Mercator over lon [-18, 0], lat [20.5, 37]. The camera follows window.FLIGHT.k (0 to 6), set by main.js.
 import * as THREE from 'three';
 
 const root = document.documentElement;
@@ -7,6 +7,7 @@ const F = window.FLIGHT;
 const D = window.DGM;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = matchMedia('(max-width: 60rem)').matches;
+const calm = still || matchMedia('(pointer: coarse)').matches; // phones and tablets: nothing moves by itself, so that the scene can stop between two gestures
 const loader = document.getElementById('loader'), fill = document.getElementById('loader-fill');
 const step = (p) => { fill.style.transform = `scaleX(${p})`; };
 const done = () => { step(1); setTimeout(() => loader.classList.add('done'), 250); dispatchEvent(new Event('worldready')); };
@@ -14,7 +15,7 @@ const fail = () => { root.classList.add('no-gl'); dispatchEvent(new Event('world
 
 THREE.ColorManagement.enabled = false;
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('world'), antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('world'), antialias: true, powerPreference: calm ? 'low-power' : 'default' }); }
 catch (e) { fail(); throw e; }
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
@@ -31,7 +32,7 @@ const C = { paper: token('--color-paper'), paper3: token('--color-paper-3'), ink
 // ---------------- data ----------------
 step(0.15);
 const meta = await fetch('terrain.json').then((r) => r.json()).catch(() => null);
-const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'terrain.png'; });
+const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'terrain.webp'; });
 if (!meta || !img) { fail(); throw new Error('terrain'); }
 step(0.55);
 const cv = document.createElement('canvas'); cv.width = meta.w; cv.height = meta.h;
@@ -62,27 +63,53 @@ const U = {
   cSea: { value: C.paper.clone().multiplyScalar(0.62) }, cLand: { value: C.paper3 }, cMor: { value: C.paper3.clone().lerp(C.cold, 0.18) },
   cPeak: { value: C.ink2.clone().multiplyScalar(0.8) }, cLine: { value: C.warm }, cCoast: { value: C.cold }, cFog: { value: C.paper.clone().multiplyScalar(0.75) },
   camPos: { value: new THREE.Vector3() }, dawn: { value: 0 }, density: { value: 0.075 },
-  sink: { value: 0 }, sbox: { value: new THREE.Vector4(0, 0, 1, 1) }, // step Fès: how far this relief goes down, and where, to make room for the detailed one
+  lmap: { value: null }, lay: { value: 0 }, // step Fès: the relief rebuilt from a few layers, and how much of it shows
 };
+// step Fès: modes.bin holds the relief as a sum of layers, strongest first (tools/make_modes.py)
+const layers = new Uint8Array(meta.w * meta.h);
+const lmap = U.lmap.value = new THREE.DataTexture(layers, meta.w, meta.h, THREE.RedFormat);
+lmap.minFilter = lmap.magFilter = THREE.LinearFilter; lmap.needsUpdate = true;
+let modes = null, asked = false;
+function loadModes() {
+  asked = true;
+  fetch('modes.bin').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((buf) => {
+    const { w, h } = meta, R = (buf.byteLength - 4 * h) / (4 + h + w);
+    if (R % 1) throw 0;
+    const mean = new Float32Array(buf, 0, h), scale = new Float32Array(buf, 4 * h, R), code = new Int8Array(buf, 4 * (h + R));
+    const sum = new Float32Array(w * h); for (let y = 0; y < h; y++) sum.fill(mean[y], y * w, (y + 1) * w);
+    let have = 0;
+    modes = (n) => { // add or remove the layers between the ones already there and the n asked for
+      if (n === have) return;
+      while (have !== n) {
+        const up = have < n, k = up ? have : have - 1, o = k * (h + w), g = up ? scale[k] : -scale[k];
+        for (let y = 0, i = 0; y < h; y++) { const a = code[o + y] * g; for (let x = 0; x < w; x++, i++) sum[i] += a * code[o + h + x]; }
+        have += up ? 1 : -1;
+      }
+      for (let i = 0; i < sum.length; i++) { const v = sum[i]; layers[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
+      lmap.needsUpdate = true;
+    };
+    wake();
+  }).catch(() => { root.classList.add('no-layers'); dispatchEvent(new Event('nolayers')); });
+}
 const terrain = new THREE.Mesh(
   new THREE.PlaneGeometry(W, DEP, small ? 240 : 420, small ? 252 : 441).rotateX(-Math.PI / 2),
   new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: /* glsl */`
-      uniform sampler2D map; uniform float hs, sink; uniform vec4 sbox; uniform vec2 texel, cell;
+      uniform sampler2D map, lmap; uniform float hs, lay; uniform vec2 texel, cell;
       varying vec2 vUv; varying float vH; varying vec3 vW, vN;
-      float h(vec2 p) { vec4 t = texture2D(map, p); return t.r * t.r * hs * min(1.0, t.b * 2.0) - (1.0 - t.b) * 0.03; }
+      float e(vec2 p, float r) { return lay > 0.0 ? mix(r, texture2D(lmap, p).r, lay) : r; }
+      float h(vec2 p) { vec4 t = texture2D(map, p); t.r = e(p, t.r); return t.r * t.r * hs * min(1.0, t.b * 2.0) - (1.0 - t.b) * 0.03; }
       void main() {
         vUv = vec2(uv.x, 1.0 - uv.y);
-        float y = h(vUv); vH = texture2D(map, vUv).r;
+        float y = h(vUv); vH = e(vUv, texture2D(map, vUv).r);
         float hl = h(vUv - vec2(texel.x, 0.)), hr = h(vUv + vec2(texel.x, 0.)), hu = h(vUv - vec2(0., texel.y)), hd = h(vUv + vec2(0., texel.y));
         vN = normalize(vec3((hl - hr) / (2.0 * cell.x), 1.0, (hu - hd) / (2.0 * cell.y)));
-        vec2 sb = (position.xz - sbox.xy) / sbox.zw; y -= sink * 0.16 * smoothstep(0.015, 0.16, min(min(sb.x, 1.0 - sb.x), min(sb.y, 1.0 - sb.y)));
         vec4 w = modelMatrix * vec4(position.x, y, position.z, 1.0); vW = w.xyz;
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D map; uniform vec3 cSea, cLand, cMor, cPeak, cLine, cCoast, cFog, camPos; uniform float dawn, density, sink;
+      uniform sampler2D map; uniform vec3 cSea, cLand, cMor, cPeak, cLine, cCoast, cFog, camPos; uniform float dawn, density;
       varying vec2 vUv; varying float vH; varying vec3 vW, vN;
       void main() {
         vec4 t = texture2D(map, vUv); float mor = t.g, land = t.b;
@@ -104,7 +131,7 @@ const terrain = new THREE.Mesh(
         float d = length(vW - camPos);
         float fog = 1.0 - exp(-d * d * density * density);
         col = mix(col, cFog, clamp(fog, 0.0, 0.92));
-        col = mix(cFog, col, edge); col = mix(col, cFog, sink * 0.84);
+        col = mix(cFog, col, edge);
         gl_FragColor = vec4(col, 1.0);
       }`,
   }));
@@ -150,44 +177,7 @@ const road = new THREE.Mesh(roadGeo, new THREE.MeshBasicMaterial({ color: C.warm
 scene.add(road);
 const roadCount = roadGeo.index.count;
 
-// ---------------- wind ----------------
-const N = small ? 1800 : 4200;
-const wx = new Float32Array(N), wz = new Float32Array(N), age = new Float32Array(N), life = new Float32Array(N);
-const wpos = new Float32Array(N * 6), wcol = new Float32Array(N * 8);
-function spawn(i) { wx[i] = (Math.random() - 0.5) * W * 1.1; wz[i] = (Math.random() - 0.5) * DEP * 1.05; age[i] = 0; life[i] = 2.5 + Math.random() * 4; }
-for (let i = 0; i < N; i++) { spawn(i); age[i] = Math.random() * life[i]; }
-const wGeo = new THREE.BufferGeometry();
-wGeo.setAttribute('position', new THREE.BufferAttribute(wpos, 3).setUsage(THREE.DynamicDrawUsage));
-wGeo.setAttribute('color', new THREE.BufferAttribute(wcol, 4).setUsage(THREE.DynamicDrawUsage));
-const wind = new THREE.LineSegments(wGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-wind.frustumCulled = false; scene.add(wind);
-const vel = (x, z, t) => {
-  // north-east trade wind plus a divergence-free swirl (derivatives of a stream function)
-  const a = 0.9 * x + 0.25 * t, b = 0.7 * z, c = 1.6 * z - 0.18 * t + 0.4 * x;
-  const dpdz = -0.7 * Math.sin(a) * Math.sin(b) + 0.8 * Math.cos(c);
-  const dpdx = 0.9 * Math.cos(a) * Math.cos(b) + 0.2 * Math.cos(c);
-  const e = heightXZ(x, z) / HS;
-  const slow = 1 - 0.55 * Math.min(1, e * 3);
-  return [(-0.55 + 0.45 * dpdz) * slow, (0.34 - 0.45 * dpdx) * slow];
-};
-const windCol = C.ink;
-function updateWind(dt, t, alpha) {
-  for (let i = 0; i < N; i++) {
-    age[i] += dt;
-    if (age[i] > life[i] || Math.abs(wx[i]) > W * 0.58 || Math.abs(wz[i]) > DEP * 0.56) spawn(i);
-    const [vx, vz] = vel(wx[i], wz[i], t);
-    wx[i] += vx * dt * 0.38; wz[i] += vz * dt * 0.38;
-    const y = heightXZ(wx[i], wz[i]) + 0.05, k = i * 6;
-    wpos[k] = wx[i]; wpos[k + 1] = y; wpos[k + 2] = wz[i];
-    wpos[k + 3] = wx[i] - vx * 0.07; wpos[k + 4] = y; wpos[k + 5] = wz[i] - vz * 0.07;
-    const a = Math.sin(Math.PI * age[i] / life[i]) * alpha, q = i * 8;
-    wcol[q] = windCol.r; wcol[q + 1] = windCol.g; wcol[q + 2] = windCol.b; wcol[q + 3] = a;
-    wcol[q + 4] = windCol.r; wcol[q + 5] = windCol.g; wcol[q + 6] = windCol.b; wcol[q + 7] = 0;
-  }
-  wGeo.attributes.position.needsUpdate = true; wGeo.attributes.color.needsUpdate = true;
-}
-
-// ---------------- the instrument: eight columns over Casablanca ----------------
+// ---------------- the instrument: eight columns over Casablanca, one per model ----------------
 const inst = new THREE.Group(); inst.position.copy(CASA).add(new THREE.Vector3(0.05, 0.5, 0)); scene.add(inst);
 const SP = 0.16, KE = 0.11, n = D.models.length;
 const plate = new THREE.Mesh(new THREE.PlaneGeometry(SP * n + 0.1, 0.42).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cold, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }));
@@ -208,7 +198,7 @@ const cols = D.models.map((m, i) => {
 // ---------------- labels (HTML, projected) ----------------
 const layer = document.getElementById('labels');
 const mkTag = (cls) => { const e = document.createElement('div'); e.className = 'tag ' + cls; layer.appendChild(e); return e; };
-const tagFes = mkTag('city'), tagCasa = mkTag('city'); tagFes.textContent = 'Fès'; tagCasa.textContent = 'Casablanca';
+const tagFes = mkTag('city'), tagCasa = mkTag('city'); tagFes.textContent = 'FST Fès'; tagCasa.textContent = 'EHTP'; // the schools, not only the cities
 cols.forEach((c) => { c.tag = mkTag('col'); });
 const v3 = new THREE.Vector3();
 function place(el, pos, on) {
@@ -253,10 +243,30 @@ function placePins() {
 
 // the round trip of the game: one arc per leg, the visitor's in orange, the best one in teal
 const arcs = new THREE.Group(); scene.add(arcs);
-let tripV = -1;
+const LEGS = 40;
+const big = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: C.warm, transparent: true, depthTest: false, depthWrite: false }), LEGS);
+const bigBest = new THREE.InstancedMesh(big.geometry, new THREE.MeshBasicMaterial({ color: C.cold, transparent: true, depthTest: false, depthWrite: false }), LEGS);
+const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.036, 12, 8), new THREE.MeshBasicMaterial({ color: C.ink, transparent: true, depthTest: false, depthWrite: false }), LEGS);
+[bigBest, big, dots].forEach((m, i) => { m.renderOrder = 2 + i; m.frustumCulled = false; m.visible = false; scene.add(m); });
+const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), d3 = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0);
+function drawLegs(mesh, order, at, size) {
+  mesh.visible = !!order; if (!order) return;
+  mesh.count = order.length - 1;
+  for (let i = 1; i < order.length; i++) {
+    const a = at[order[i - 1]], b = at[order[i]]; d3.subVectors(b, a); const len = d3.length();
+    mesh.setMatrixAt(i - 1, m4.compose(v3.addVectors(a, b).multiplyScalar(0.5), q4.setFromUnitVectors(X, d3.divideScalar(len)), s3.set(len, size, size)));
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
+let tripV = -1, places = null;
 function drawTrip() {
   const T = F.trip; if (!T || T.v === tripV) return; tripV = T.v;
   arcs.children.slice().forEach((m) => { arcs.remove(m); m.geometry.dispose(); m.material.dispose(); });
+  big.visible = bigBest.visible = dots.visible = false;
+  if (T.big) {
+    if (!places) { places = T.cities.map((c) => world(c[1], c[2], 0.05)); places.forEach((p, i) => dots.setMatrixAt(i, m4.makeTranslation(p.x, p.y, p.z))); dots.count = places.length; dots.instanceMatrix.needsUpdate = true; }
+    dots.visible = true; drawLegs(bigBest, T.best, places, 0.042); drawLegs(big, T.you, places, 0.017); return;
+  }
   const leg = (a, b, color, lift, r) => {
     const A = world(T.cities[a][1], T.cities[a][2], 0.03), B = world(T.cities[b][1], T.cities[b][2], 0.03), M = A.clone().lerp(B, 0.5); M.y += 0.06 + A.distanceTo(B) * lift;
     arcs.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 40, r, 6, false), new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false })));
@@ -270,7 +280,7 @@ const MID = FES.clone().lerp(CASA, 0.5);
 const off = (p, x, y, z) => p.clone().add(new THREE.Vector3(x, y, z));
 const keys = [
   { p: new THREE.Vector3(0.9, 8.2, 7.4), l: new THREE.Vector3(-0.2, 0, -0.9) },
-  { p: off(FES, 0.10, 0.66, 0.90), l: off(FES, 0, 0, -0.03) }, // close to the relief around Fès (fes.js)
+  { p: world(-5.6, 32.5).add(new THREE.Vector3(0, 3.5, 3.9)), l: world(-5.6, 32.5) }, // the mountains of the north, seen from the side: the layers change their shape
   { p: world(-5.6, 32.5).add(new THREE.Vector3(0, 5.2, 2.7)), l: world(-5.6, 32.5) }, // the whole north, seen from above, for the game
   { p: off(CASA, 0.05, 1.25, 2.05), l: off(CASA, 0.05, 0.86, 0) },
   { p: off(CASA, -1.4, 2.4, 2.4), l: off(CASA, 1.2, 0, -1.4) },
@@ -293,52 +303,60 @@ function frameView(dt) {
   const w = innerWidth, h = innerHeight, t = F.frame || { cx: w / 2, cy: h / 2, dH: h };
   const a = fr.dH ? 1 - Math.exp(-dt * (still ? 30 : 2.6)) : 1;
   fr.cx += (t.cx - fr.cx) * a; fr.cy += (t.cy - fr.cy) * a; fr.dH += (t.dH - fr.dH) * a;
+  if (Math.abs(t.cx - fr.cx) + Math.abs(t.cy - fr.cy) + Math.abs(t.dH - fr.dH) > 0.4) busy = true;
   const dW = fr.dH * 1.6;
   camera.aspect = 1.6;
   camera.setViewOffset(dW, fr.dH, dW / 2 - fr.cx, fr.dH / 2 - fr.cy, w, h);
 }
-// step Fès: a detailed relief and its water, in a file of their own that loads after the first screen
-let fes = null;
-const loadFes = () => import('./fes.js' + new URL(import.meta.url).search)
-  .then((m) => m.default({ scene, camera, renderer, U, C, W, DEP, uvOf, smooth, small, still, F, mkTag, place, glowTex }))
-  .then((x) => { fes = F.water = x; }, () => { F.water = false; root.classList.add('no-fes'); pathP.points[1].copy(off(FES, 0.15, 1.7, 2.4)); pathL.points[1].copy(off(FES, -0.25, 0, -0.1)); })
-  .then(() => dispatchEvent(new Event('fes')));
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-let last = performance.now(), time = 0, running = true;
+// The scene is drawn only while something moves. On a phone nothing moves by itself: once the camera has arrived, the
+// loop stops, and any change in FLIGHT (main.js) or any gesture starts it again. This is what keeps the phone cool.
+let last = performance.now(), time = 0, asleep = true, busy = false, until = 0;
+function wake(ms = 250) { until = Math.max(until, performance.now() + ms); if (asleep && !document.hidden && !F.simple) { asleep = false; last = performance.now(); requestAnimationFrame(frame); } }
+F.wake = wake;
+['pointerdown', 'pointerup', 'keydown', 'resize', 'orientationchange'].forEach((e) => addEventListener(e, () => wake(), { passive: true }));
+if (!calm) addEventListener('pointermove', () => wake(), { passive: true });
 function frame(now) {
-  if (!running) return;
-  if (F.simple) { last = now; requestAnimationFrame(frame); return; }
+  if (document.hidden || F.simple) { asleep = true; return; }
+  busy = false;
   const dt0 = Math.min(0.05, (now - last) / 1000), dt = F.paused ? 0 : dt0; last = now; time += dt;
   const k = Math.min(6, Math.max(0, F.k)), u = k / 6;
   pathP.getPoint(u, tp); pathL.getPoint(u, tl);
   mouse.sx += (mouse.x - mouse.sx) * 0.04; mouse.sy += (mouse.y - mouse.sy) * 0.04;
-  const sway = still || F.paused ? 0 : 1;
+  const sway = calm || F.paused ? 0 : 1;
   tp.x += (mouse.sx * 0.35 + Math.sin(time * 0.21) * 0.05) * sway; tp.y += (-mouse.sy * 0.2 + Math.sin(time * 0.17) * 0.03) * sway;
   const damp = 1 - Math.exp(-dt0 * (still ? 20 : 2.6));
   camP.lerp(tp, damp); camL.lerp(tl, damp);
+  if (camP.distanceToSquared(tp) + camL.distanceToSquared(tl) > 4e-7) busy = true;
   camera.position.copy(camP); camera.lookAt(camL);
   U.camPos.value.copy(camP);
   const dawn = smooth(5.0, 6.0, k); U.dawn.value = dawn;
   stars.material.opacity = 0.7 * (1 - dawn);
   U.density.value = 0.075 * (1 - 0.6 * smooth(4.5, 6, k));
 
-  // wind: quieter while the instrument is on screen
   const instVis = smooth(2.62, 3.0, k) * (1 - smooth(3.15, 3.6, k));
   const gameVis = smooth(1.6, 1.95, k) * (1 - smooth(2.1, 2.5, k));
-  const near = fes ? fes.update(k, dt, dt0, time) : 0; U.sink.value = near; // how much the detailed relief of Fès shows
-  if (!still || time < 0.1) updateWind(still ? 0 : dt, time, 0.32 * (1 - 0.65 * instVis) * (1 - 0.85 * near));
+
+  // step Fès: the relief melts into its layers, and back into the real one when leaving
+  if (k > 0.05 && !asked) loadModes();
+  if (modes && F.layers) modes(F.layers);
+  const lay = modes && !F.real && k > 0.5 && k < 1.5 ? 1 : 0, d = lay - U.lay.value;
+  U.lay.value = Math.abs(d) < 0.004 ? lay : U.lay.value + d * (1 - Math.exp(-dt0 * (still ? 30 : 5)));
+  if (U.lay.value !== lay) busy = true;
 
   // the road draws itself between Fès and Casablanca
   roadGeo.setDrawRange(0, Math.floor(roadCount * smooth(1.15, 1.7, k) / 3) * 3);
   road.material.opacity = 0.95 * (1 - gameVis); road.visible = gameVis < 0.98;
   drawTrip(); arcs.visible = gameVis > 0.02; arcs.children.forEach((m) => { m.material.opacity = gameVis; });
-  beacons.forEach((b, i) => { b.s.visible = b.ring.visible = near < 0.35; const s = 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(still || F.paused ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
+  [bigBest, big, dots].forEach((m) => { m.material.opacity = gameVis; if (gameVis <= 0.02) m.visible = false; else if (F.trip.big) m.visible = m !== bigBest || !!F.trip.best; });
+  beacons.forEach((b, i) => { const s = calm ? 1 : 1 + 0.35 * Math.sin(time * 2 + i); b.ring.scale.setScalar(calm || F.paused ? 1 : s); b.ring.material.opacity = 0.75 - 0.35 * (s - 1) / 0.35; });
 
   // columns
   inst.visible = instVis > 0.01; inst.scale.set(1, Math.max(0.001, instVis), 1);
   cols.forEach((c, i) => {
     const val = F.fixed ? c.m.fixed : c.m.raw;
     c.h += (val * KE - c.h) * (1 - Math.exp(-dt0 * (still ? 30 : 4.5)));
+    if (instVis > 0.01 && Math.abs(val * KE - c.h) > 0.0004) busy = true;
     c.mesh.scale.y = Math.max(0.002, c.h);
     c.mesh.material.color.lerp(F.fixed ? C.cold : C.warm, 0.12);
     c.ghost.material.opacity += ((F.fixed ? 0.6 : 0) - c.ghost.material.opacity) * 0.1;
@@ -348,14 +366,15 @@ function frame(now) {
     place(c.tag, v3.clone(), instVis > 0.6);
   });
   if (instVis > 0.6) spreadTags();
-  place(tagFes, near > 0.5 ? fes.city : off(FES, 0, 0.1, 0), k > 0.55 && k < 1.6);
+  place(tagFes, off(FES, 0, 0.1, 0), k > 0.55 && k < 1.6);
   place(tagCasa, off(CASA, 0, 0.1, 0), k > 0.55 && k < 1.6 || k > 4.4 && k < 5.6);
 
   frameView(dt0);
   camera.updateMatrixWorld(); placePins();
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  if (busy) until = Math.max(until, now + 250); // a little longer, for the colours that fade
+  if (calm || F.paused ? now < until : true) requestAnimationFrame(frame); else asleep = true;
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 step(0.9);
-requestAnimationFrame((t) => { last = t; frame(t); done(); loadFes(); });
+requestAnimationFrame(() => { wake(1500); done(); });

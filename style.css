@@ -2,8 +2,8 @@
  * paper: oklch(0.2 0.045 260) · accent: oklch(0.80 0.15 62) with a teal twin oklch(0.82 0.11 195), warm and cold bias · display: Newsreader · body: Onest · hero: his name over the whole country at night, one plain sentence, two buttons · nav: name, simple version, pause, FR/EN; a bottom bar with Back, the seven steps and Next · footer: the contact step · imagery: the product built, a WebGL relief from open elevation data · signature: a round trip over seven cities, played on the real 3D map
  * axes: dark/roman-serif/warm · posture: immersive · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: E, the panels sit on a moving scene; they are near-opaque glass and the scene is framed in the space they leave free */
-@import url("./tokens.css?v=20261227b");
-@import url("./base.css?v=20261227b");
+@import url("./tokens.css?v=20261230i");
+@import url("./base.css?v=20261230i");
 
 :root {
   --text-hero: clamp(3rem, 6.2vw + 0.5rem, 7.5rem);
@@ -29,7 +29,6 @@ html.tour #world { cursor: pointer; }
 .tag.land { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-2); } .tag.land.on { opacity: 0.85; }
 .tag.river { font-family: var(--font-display); font-style: italic; font-size: 1rem; letter-spacing: 0.06em; text-transform: none; color: var(--color-cold); }
 @media (max-width: 40rem) and (max-height: 720px) { .tag.land:not(.river) { display: none; } } /* a small map: only the river keeps its name */
-.tag.drop { color: var(--color-accent); font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tag b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-ink-2); }
 
 .loader { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-content: center; gap: var(--space-md); background: var(--color-paper); color: var(--color-ink-2); transition: opacity var(--dur-long) var(--ease-out), visibility var(--dur-long); }
@@ -148,9 +147,8 @@ html.tour:not(.has-read) .chapter.on .read summary::after { animation: nod 900ms
 .no-3d { display: none; margin: var(--space-md) 0 0; }
 .no-3d img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); }
 .no-3d figcaption { margin-top: var(--space-xs); color: var(--color-ink); line-height: 1.4; }
-html.simple .no-3d, html.no-gl .no-3d, html:not(.js) .no-3d, html.no-fes .no-3d { display: block; }
-html.simple .in-3d, html.no-gl .in-3d, html:not(.js) .in-3d, html.no-fes .in-3d, html.simple .by-key, html.no-gl .by-key, html:not(.js) .by-key, html.no-fes .by-key { display: none; }
-.by-key:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only for the keyboard: with a mouse or a finger, the relief is the button */
+html.simple .no-3d, html.no-gl .no-3d, html:not(.js) .no-3d, html.no-layers .no-3d { display: block; }
+html.simple .in-3d, html.no-gl .in-3d, html:not(.js) .in-3d, html.no-layers .in-3d { display: none; }
 .years { list-style: none; margin: var(--space-md) 0 0; padding: 0; display: grid; gap: var(--space-xs); }
 .years li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: var(--space-xs); align-items: baseline; line-height: 1.35; color: var(--color-ink-2); }
 .years b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-lg); color: var(--color-accent); }
@@ -209,7 +207,6 @@ html.tour .chapter.on .work.on .descent { animation: draw 2.4s var(--ease-in-out
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .art-mill .bd { fill: none; stroke: var(--color-muted); stroke-width: 2; } .art-mill .hole { fill: var(--color-muted); }
 .art-mill .mill { stroke: var(--color-accent); stroke-width: 5; } .art-mill .pa { fill: var(--color-accent); } .art-mill .pb { fill: var(--color-ink); }
-.art-wx .raw { fill: none; stroke: var(--color-accent); stroke-width: 2; } .art-wx .fx { fill: var(--color-cold); } .art-wx .base { stroke: var(--color-muted); stroke-width: 2; }
 
 /* club: each ring is a number, each dot is one person, team or event */
 .club { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-lg); margin-top: var(--space-md); }
@@ -273,7 +270,7 @@ html.simple .nav, html.no-gl .nav { background: var(--color-paper); border-botto
   .nav { background: var(--color-glass); backdrop-filter: blur(10px); border-bottom: var(--rule-hair) solid var(--color-rule); }
   html.tour .chapter { align-items: flex-end; padding: var(--space-xs) var(--gutter); }
   html.tour .chapter:not(.intro):not(.outro) > .panel { max-height: 58%; }
-  html.tour #c4 > .panel, html.tour #c5 > .panel { max-height: 68%; }
+  html.tour #c4 > .panel, html.tour #c5 > .panel { max-height: 86%; }
   .panel { max-width: 40rem; padding: var(--space-lg); }
   .panel-hero { padding: 0; }
   .fact-n, .km b, .keys b { font-size: var(--text-2xl); }
@@ -399,3 +396,89 @@ html:not(.moved) .deck-next::before { animation: ring 1.8s var(--ease-out) infin
   html:not(.moved) .deck-next::before, .ring, html.tour .chapter.on .work.on .descent, html.tour:not(.has-read) .chapter.on .read summary::after { animation: none; }
   .wait .town:not(.home) i::after { animation: none; transform: scale(1.5); }
 }
+
+/* Fès: the slider that adds layers to the relief */
+.layers { margin-top: var(--space-md); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-lg); }
+.layers .fact { flex: 1 0 100%; }
+.range { flex: 1 1 14rem; display: flex; align-items: center; gap: var(--space-sm); color: var(--color-ink); }
+.layers .fact { margin-top: 0; }
+.slide { position: relative; flex: 1 1 5rem; min-width: 0; height: 44px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.slide > * { position: absolute; pointer-events: none; }
+#modes { inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.rail, .fill { left: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--color-muted); } .rail { width: 100%; } .fill { background: var(--color-accent); }
+.knob { top: 8px; width: 28px; height: 28px; translate: -50% 0; border: 3px solid var(--color-paper); border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+#modes:focus-visible ~ .knob { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+.layers .btn { margin-top: 0; }
+
+/* fake websites: one dot per page found */
+.art-dots path { fill: none; stroke-width: 8; stroke-linecap: round; } .art-dots .kept { stroke: var(--color-accent); }
+.art-dots .lost { stroke: var(--color-accent); transition: stroke-opacity var(--dur-long) var(--ease-out); }
+.pic-dots.hit .lost { stroke-opacity: 0.16; } .pic-dots:hover > * { transform: none; }
+.game.many .game-q { display: none; }
+
+/* pictures of the projects: downloaded when the visitor gets close to them; no 3D, no loading screen in the text version */
+html.tour:not(.near) #c4 img { display: none; }
+html.simple .loader { display: none; }
+
+/* On a phone: the picture above, a short text under it, both on screen together. The long text opens on demand and the
+   picture stays visible above it. No blur behind the card and no endless animation: they keep the phone busy, so warm. */
+@media (max-width: 40rem) and (min-height: 540.01px) {
+  html.tour .chapter:not(.intro):not(.outro) > .panel, html.tour #c1 > .panel { max-height: 58%; padding: var(--space-sm) var(--space-md); }
+  html.tour :is(#c1, #c2, #c3, #c5) > .panel.reading { max-height: 72%; }
+  html.tour #c4 > .panel, html.tour #c4 > .panel.reading { max-height: 100%; }
+  html.tour #c5 .club { display: block; } html.tour #c5 .keys { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); } html.tour #c5 .keys li { display: block; padding: 0; line-height: 1.3; background: none; } html.tour #c5 .keys b { display: block; text-align: left; font-size: 1.75rem; }
+  html.tour #c5 .orbit { margin-block: var(--space-sm); }
+  html.tour .panel:not(.panel-hero) { background: var(--color-paper-2); }
+  .short, .game-q, .game-msg, .fact { font-size: 1.0625rem; line-height: 1.45; }
+  .read p { font-size: 1.0625rem; line-height: 1.6; }
+  .why, .years, .keys li, .hero-note, .mini li { font-size: 1rem; line-height: 1.5; }
+  .when { font-size: 0.9375rem; }
+  /* the card is one flow that wraps: the texts take a whole line, the buttons share one */
+  html.tour :is(#c1, #c2, #c3) .scroll { display: flex; flex-flow: row wrap; align-content: flex-start; align-items: center; gap: var(--space-xs); }
+  html.tour :is(#c1, #c2, #c3) .scroll > *, html.tour .layers > *, html.tour .game > *, html.tour .game-act > * { margin: 0 !important; order: 0; align-self: auto; }
+  html.tour :is(#c1, #c2, #c3) .scroll > :not(.btn, .read), html.tour :is(#c1, #c2, #c3) .read[open], html.tour .layers .fact, html.tour .range, html.tour .game-km { flex: 1 0 100%; }
+  html.tour .layers, html.tour .game, html.tour .game-act { display: contents; }
+  html.tour .game-act > [hidden] { display: none; }
+  .fact, .game-km { align-items: baseline; gap: 0 var(--space-xs); } .fact-n, .km b { font-size: 1.75rem; line-height: 1.2; } .layers .fact-n { min-width: 0; }
+  .btn, .read summary { min-height: 44px; padding-inline: var(--space-md); }
+  .skip-btn { font-size: 1rem; padding: 0 var(--space-2xs); }
+  html.tour .game.many ~ .read { display: none; }
+  .game.over .game-q { display: none; }
+  .read[open] summary { margin-bottom: var(--space-xs); }
+  /* projects: the picture is the subject, so it takes what the text leaves */
+  html.tour #c4 h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } html.tour #c4 .tabs { margin-top: 0; }
+  .orbit svg { max-height: clamp(84px, 100svh - 600px, 230px); }
+}
+@media (max-width: 60rem), (pointer: coarse) {
+  .panel, .nav, .deck { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .nav, .deck { background: var(--color-paper-2); }
+  .wait .town:not(.home) i::after, html:not(.moved) .deck-next::before { animation-iteration-count: 3; }
+  .wait .town:not(.home) i::after { animation-fill-mode: forwards; }
+  .ring { animation: none; }
+}
+@media (max-width: 40rem) and (min-height: 540.01px) and (max-height: 620px) {
+  html.tour .chapter:not(.intro):not(.outro) > .panel:not(.reading), html.tour #c1 > .panel:not(.reading) { max-height: 66%; }
+  html.tour #c4 > .panel:not(.reading) { max-height: 100%; }
+}
+/* laptops with a short screen: the years and the texts closer together */
+@media (min-width: 60.01rem) and (max-height: 860px) {
+  .pic-dots { height: clamp(110px, 100svh - 610px, 320px); }
+  .why, .years { font-size: 0.9375rem; line-height: 1.45; }
+}
+@media (min-width: 60.01rem) and (max-height: 700px) {
+  html.tour .chapter > .panel:not(.panel-hero) { padding: var(--space-md) var(--space-lg); }
+  html.tour .when { display: none; }
+  .panel p, .btn, .read, .years, .layers, .club { margin-top: var(--space-xs); } .layers .fact { margin-top: 0; }
+  .fact-n, .km b, .keys b { font-size: var(--text-2xl); }
+  .short, .game-q { font-size: var(--text-md); }
+  .orbit svg { max-height: 130px; } .keys li { padding-block: 2px; }
+}
+@media (max-width: 40rem) and (min-height: 540.01px) and (max-height: 620px) { .orbit { display: none; } .pic-dots { height: 92px; } .tp { height: 38px; } }
+@media (min-width: 60.01rem) and (max-height: 700px) { .tp { height: 40px; } .pic-dots { height: 84px; } }
+/* what matters most is never small nor pale: this sentence reads like the first one */
+#c1 .why, #c2 .scroll > .short { font-size: var(--text-lead); line-height: 1.4; font-weight: 600; color: var(--color-ink); }
+@media (max-width: 40rem), (max-height: 540px) { #c1 .why { font-size: 1.0625rem; } html.tour #c1 .scroll > h2 { order: -2; } html.tour #c1 .scroll > .why { order: -1; } }
+@media (min-width: 60.01rem) and (max-height: 860px) { #c1 .why, #c2 .scroll > .short { font-size: 1.125rem; } }
+/* two-line school names on phones: room for the accent of "École", and a little more height on the smallest screens */
+@media (max-width: 40rem) { html.tour :is(#c1, #c2, #c3) .scroll > h2 { padding-top: 0.18em; } }
+@media (max-width: 40rem) and (max-height: 645px) { html.tour :is(#c1, #c2) > .panel:not(.reading) { max-height: 63%; } html.tour #c1 .scroll > h2 { font-size: 1.25rem; } }

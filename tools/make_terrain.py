@@ -1,4 +1,4 @@
-"""Builds terrain.png (R = elevation, G = Morocco incl. Sahara, B = land) from AWS Terrarium tiles + Natural Earth 50m.
+"""Builds terrain.png and terrain.webp (the same picture; R = elevation, G = Morocco incl. Sahara, B = land) from AWS Terrarium tiles + Natural Earth 50m.
 Projection: Web Mercator, bbox lon [-18, 0], lat [20.5, 37]. Run: python3 make_terrain.py"""
 import json, math, os, urllib.request, io
 import numpy as np
@@ -35,7 +35,7 @@ R = (np.sqrt(elev) * 255).astype(np.uint8)
 img = np.stack([R, np.asarray(mar), land], -1)
 out = Image.fromarray(img, 'RGB')
 W2 = 640; out = out.resize((W2, round(h * W2 / w)), Image.LANCZOS)
-out.save('../terrain.png', optimize=True)
+out.save('terrain.png', optimize=True); out.save('../terrain.webp', lossless=True, exact=True, method=6)
 meta = {'w': out.width, 'h': out.height, 'lon': [LON0, LON1], 'lat': [LAT0, LAT1],
         'maxElev': 4200, 'encoding': 'R = sqrt(elev/4200)'}
 json.dump(meta, open('../terrain.json', 'w'))
